@@ -1,0 +1,1526 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo Universal IA - Criado por Erick Matheus Silva Paixão</title>
+    <style>
+        /* =====================================================================
+           DESIGN SYSTEM DARK (SLATE / CYAN) - 100% AUTÔNOMO E SEM DEPENDÊNCIAS
+           ===================================================================== */
+        :root {
+            --bg-app: #060b14;
+            --bg-panel: #0d1526;
+            --bg-card: #131f38;
+            --bg-input: #080e1a;
+            --border-subtle: #1e2d4a;
+            --border-focus: #06b6d4;
+            --cyan: #06b6d4;
+            --cyan-light: #22d3ee;
+            --cyan-glow: rgba(6, 182, 212, 0.25);
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Layout Principal */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        /* Cabeçalho Fixo */
+        .topbar {
+            flex-shrink: 0;
+            background: rgba(13, 21, 38, 0.96);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 30;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(14, 165, 233, 0.08));
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            color: var(--cyan-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .title-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .app-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .creator-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            color: var(--cyan-light);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+
+        .session-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .score-badge {
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.38);
+            color: #6ee7b7;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .btn-reset {
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-reset:hover {
+            color: #ffffff;
+            border-color: var(--cyan);
+        }
+
+        /* Área Dividida: Sidebar + Chat */
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            position: relative;
+        }
+
+        /* Painel de Configuração */
+        .sidebar {
+            width: 340px;
+            max-width: 90vw;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 25;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-header {
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-header span {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--cyan-light);
+        }
+
+        .close-sidebar-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .field-group label,
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+        }
+
+        .input-control,
+        .select-control,
+        .textarea-control {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .input-control:focus,
+        .select-control:focus,
+        .textarea-control:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--cyan-glow);
+        }
+
+        .textarea-control {
+            resize: vertical;
+            min-height: 76px;
+            line-height: 1.45;
+        }
+
+        /* Botões de Nível */
+        .levels-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .level-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 9px 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .level-btn:hover {
+            border-color: #3b527e;
+        }
+
+        .level-btn.active {
+            background: rgba(6, 182, 212, 0.14);
+            border-color: var(--cyan-light);
+            box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+        }
+
+        .level-title {
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .level-desc {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            line-height: 1.25;
+        }
+
+        .lvl-amador { color: #34d399; }
+        .lvl-facil { color: #38bdf8; }
+        .lvl-dificil { color: #fbbf24; }
+        .lvl-impossivel { color: #fb7185; }
+
+        .sidebar-footer {
+            padding: 14px 18px;
+            border-top: 1px solid var(--border-subtle);
+            background: var(--bg-panel);
+        }
+
+        .btn-start {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(90deg, #06b6d4, #0ea5e9);
+            color: #04101d;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-start:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        /* Área do Chat */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: radial-gradient(circle at 50% 0%, #0b1426 0%, var(--bg-app) 65%);
+        }
+
+        .notice-bar {
+            display: none;
+            margin: 12px 20px 0;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fde68a;
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        .messages-feed {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .empty-state {
+            margin: auto;
+            max-width: 520px;
+            text-align: center;
+            padding: 24px 16px;
+        }
+
+        .empty-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            color: var(--cyan-light);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+        }
+
+        .empty-state h2 {
+            font-size: 19px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        /* Bolhas do Chat */
+        .msg-row {
+            display: flex;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            gap: 10px;
+        }
+
+        .msg-row.user {
+            justify-content: flex-end;
+        }
+
+        .msg-row.ai {
+            justify-content: flex-start;
+        }
+
+        .ai-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(6, 182, 212, 0.15);
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            color: var(--cyan-light);
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .bubble {
+            padding: 12px 16px;
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            line-height: 1.55;
+            max-width: 84%;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .msg-row.ai .bubble {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-top-left-radius: 4px;
+            color: #f8fafc;
+        }
+
+        .msg-row.user .bubble {
+            background: linear-gradient(135deg, #0284c7, #06b6d4);
+            color: #03111c;
+            font-weight: 600;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bubble-tag {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--cyan-light);
+            margin-bottom: 5px;
+        }
+
+        .bubble-tag span:last-child {
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .correction-ok {
+            color: #34d399;
+            font-weight: 700;
+        }
+
+        .correction-warn {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        .correction-err {
+            color: #fb7185;
+            font-weight: 700;
+        }
+
+        .question-highlight {
+            display: block;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(148, 163, 184, 0.15);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Rodapé de Input + Ações Rápidas */
+        .composer-wrap {
+            flex-shrink: 0;
+            background: rgba(13, 21, 38, 0.96);
+            border-top: 1px solid var(--border-subtle);
+            padding: 12px 18px 14px;
+        }
+
+        .composer-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .quick-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+        }
+
+        .quick-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .quick-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .quick-btn:not(:disabled):hover {
+            border-color: var(--cyan);
+            background: #192847;
+        }
+
+        .q-dica { color: #fcd34d; }
+        .q-resp { color: #38bdf8; }
+        .q-prox { color: #a5b4fc; }
+
+        .input-box {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 7px 8px 7px 14px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--cyan-glow);
+        }
+
+        .chat-textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.45;
+            resize: none;
+            outline: none;
+            max-height: 130px;
+            padding: 6px 0;
+        }
+
+        .btn-send {
+            background: var(--cyan);
+            color: #04101d;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s ease;
+        }
+
+        .btn-send:hover {
+            background: var(--cyan-light);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsivo Mobile */
+        @media (max-width: 900px) {
+            .menu-toggle {
+                display: inline-flex;
+            }
+            .close-sidebar-btn {
+                display: inline-block;
+            }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                transform: translateX(0);
+                box-shadow: 12px 0 35px rgba(0, 0, 0, 0.65);
+            }
+            .sidebar.closed {
+                transform: translateX(-105%);
+            }
+            .backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(2, 6, 15, 0.7);
+                z-index: 20;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- CABEÇALHO FIXO -->
+        <header class="topbar">
+            <div class="brand-group">
+                <button type="button" id="toggleSidebarBtn" class="menu-toggle" aria-label="Abrir configurações">☰</button>
+                <div class="brand-icon">✦</div>
+                <div class="brand-text">
+                    <div class="title-row">
+                        <h1 class="app-title">Estudo Universal IA</h1>
+                        <span class="creator-badge">Criado por Erick Matheus Silva Paixão</span>
+                    </div>
+                    <div id="sessionMeta" class="session-meta">
+                        Modo Instantâneo Offline-First • Configure ao lado e clique em Iniciar Estudo
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div id="scoreBadge" class="score-badge">Acertos: 0 / 0</div>
+                <button type="button" id="resetBtn" class="btn-reset">Limpar Chat</button>
+            </div>
+        </header>
+
+        <!-- CORPO PRINCIPAL -->
+        <div class="workspace">
+            <div id="mobileBackdrop" class="backdrop hidden"></div>
+
+            <!-- PAINEL LATERAL DE CONFIGURAÇÃO -->
+            <aside id="sidebar" class="sidebar">
+                <div class="sidebar-header">
+                    <span>Configuração do Estudo</span>
+                    <button type="button" id="closeSidebarBtn" class="close-sidebar-btn" aria-label="Fechar">✕</button>
+                </div>
+
+                <div class="sidebar-body">
+                    <div class="field-group">
+                        <label for="subjectInput">1. Matéria</label>
+                        <input type="text" id="subjectInput" class="input-control"
+                               placeholder="Ex.: Matemática, História, Biologia, Direito, Programação..."
+                               autocomplete="off">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="syllabusInput">2. O que vai cair na prova / Conteúdo</label>
+                        <textarea id="syllabusInput" class="textarea-control"
+                                  placeholder="Ex.: Bhaskara, Segunda Guerra Mundial, Mitose e Meiose, Contratos, Laços for e arrays..."></textarea>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="gradeSelect">3. Ano / Etapa de Ensino</label>
+                        <select id="gradeSelect" class="select-control">
+                            <option value="5º Ano (Ensino Fundamental)">5º Ano (Ensino Fundamental)</option>
+                            <option value="6º Ano (Ensino Fundamental)">6º Ano (Ensino Fundamental)</option>
+                            <option value="7º Ano (Ensino Fundamental)">7º Ano (Ensino Fundamental)</option>
+                            <option value="8º Ano (Ensino Fundamental)">8º Ano (Ensino Fundamental)</option>
+                            <option value="9º Ano (Ensino Fundamental)" selected>9º Ano (Ensino Fundamental)</option>
+                            <option value="1º Ano (Ensino Médio)">1º Ano (Ensino Médio)</option>
+                            <option value="2º Ano (Ensino Médio)">2º Ano (Ensino Médio)</option>
+                            <option value="3º Ano (Ensino Médio / Vestibular)">3º Ano (Ensino Médio / Vestibular)</option>
+                            <option value="Faculdade - Início do Curso">Faculdade - Início do Curso</option>
+                            <option value="Faculdade - Meio do Curso">Faculdade - Meio do Curso</option>
+                            <option value="Faculdade - Final do Curso / Pós">Faculdade - Final do Curso / Pós</option>
+                            <option value="Outro">Outro (Digitar etapa)</option>
+                        </select>
+                        <input type="text" id="customGradeInput" class="input-control hidden" style="margin-top: 8px;"
+                               placeholder="Digite sua etapa (ex.: Concurso, Mestrado, Curso Técnico...)">
+                    </div>
+
+                    <div class="field-group">
+                        <span class="field-label">4. Nível de Dificuldade</span>
+                        <div class="levels-grid" id="levelsGrid">
+                            <button type="button" class="level-btn" data-level="Amador">
+                                <div class="level-title lvl-amador">Amador</div>
+                                <div class="level-desc">Conceitos básicos e diretos</div>
+                            </button>
+                            <button type="button" class="level-btn active" data-level="Fácil">
+                                <div class="level-title lvl-facil">Fácil</div>
+                                <div class="level-desc">Definições e aplicação simples</div>
+                            </button>
+                            <button type="button" class="level-btn" data-level="Difícil">
+                                <div class="level-title lvl-dificil">Difícil</div>
+                                <div class="level-desc">Análise, relação e exceções</div>
+                            </button>
+                            <button type="button" class="level-btn" data-level="Impossível">
+                                <div class="level-title lvl-impossivel">Impossível</div>
+                                <div class="level-desc">Rigor máximo / banca avançada</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <button type="button" id="startStudyBtn" class="btn-start">
+                        Iniciar Estudo →
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ÁREA PRINCIPAL DO CHAT -->
+            <main class="chat-area">
+                <div id="noticeBar" class="notice-bar"></div>
+
+                <div id="messagesFeed" class="messages-feed">
+                    <div id="emptyState" class="empty-state">
+                        <div class="empty-icon">⚡</div>
+                        <h2>Perguntas Diretas e Correção Instantânea</h2>
+                        <p>
+                            Escolha a <strong>Matéria</strong>, escreva <strong>o que vai cair na prova</strong>, selecione seu <strong>Ano/Etapa</strong> e o <strong>Nível</strong>. A IA gera perguntas na hora — sem enrolação, sem introdução e 100% offline-first.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- CAIXA DE RESPOSTA E BOTÕES RÁPIDOS -->
+                <div class="composer-wrap">
+                    <div class="composer-inner">
+                        <div class="quick-bar">
+                            <button type="button" id="hintBtn" class="quick-btn q-dica" disabled>💡 Dica</button>
+                            <button type="button" id="revealBtn" class="quick-btn q-resp" disabled>👁️ Ver Resposta</button>
+                            <button type="button" id="nextBtn" class="quick-btn q-prox" disabled>⏭️ Próxima Pergunta</button>
+                        </div>
+
+                        <div class="input-box">
+                            <textarea id="answerInput" class="chat-textarea" rows="1"
+                                      placeholder="Digite sua resposta aqui e pressione Enter..."></textarea>
+                            <button type="button" id="sendBtn" class="btn-send">Enviar</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           MOTOR DE ESTUDO UNIVERSAL IA - 100% LOCAL, AUTÔNOMO E INSTANTÂNEO
+           ZERO CHAMADAS DE REDE EXTERNA (NUNCA OCORRE ERRO 408)
+           ===================================================================== */
+
+        const appState = {
+            subject: "",
+            syllabus: "",
+            grade: "9º Ano (Ensino Fundamental)",
+            level: "Fácil",
+            active: false,
+            questionNumber: 0,
+            correct: 0,
+            total: 0,
+            currentQuestion: null,
+            usedFingerprints: new Set()
+        };
+
+        // Banco estruturado por áreas + gerador dinâmico para qualquer tópico digitado
+        const KNOWLEDGE_BANK = [
+            {
+                tags: ["matematica", "bhaskara", "equacao", "2 grau", "segundo grau", "raiz", "delta", "algebra"],
+                items: [
+                    {
+                        level: "Amador",
+                        q: "Na equação do 2º grau ax² + bx + c = 0, qual letra representa o coeficiente que multiplica x² (e que nunca pode ser zero)?",
+                        a: "O coeficiente 'a' (o termo dominante que multiplica x²).",
+                        hint: "É a primeira letra do alfabeto na fórmula geral ax² + bx + c = 0.",
+                        keywords: ["a", "coeficiente a", "primeiro", "x2", "x²"]
+                    },
+                    {
+                        level: "Fácil",
+                        q: "Qual é a fórmula do discriminante (Delta) na resolução de uma equação do 2º grau e o que acontece quando Delta < 0 no conjunto dos reais?",
+                        a: "Δ = b² - 4ac. Quando Δ < 0, a equação não possui raízes reais.",
+                        hint: "Envolve b ao quadrado menos 4 vezes a vezes c; raiz quadrada de negativo não existe nos reais.",
+                        keywords: ["b²", "b2", "4ac", "nao", "não", "reais", "nenhuma", "inexiste"]
+                    },
+                    {
+                        level: "Difícil",
+                        q: "Resolva x² - 5x + 6 = 0 usando Bhaskara ou Soma e Produto e informe as duas raízes.",
+                        a: "As raízes são x' = 2 e x'' = 3 (pois 2 + 3 = 5 e 2 × 3 = 6).",
+                        hint: "Procure dois números cuja soma seja 5 e o produto seja 6.",
+                        keywords: ["2", "3"]
+                    },
+                    {
+                        level: "Impossível",
+                        q: "Para quais valores reais de k a equação x² - 4x + k = 0 possui exatamente uma única raiz real dupla?",
+                        a: "Para k = 4 (pois Δ = (-4)² - 4·1·k = 0 ⇒ 16 - 4k = 0 ⇒ k = 4).",
+                        hint: "Uma única raiz real exige que o discriminante Δ seja exatamente igual a zero.",
+                        keywords: ["4", "k=4", "k = 4", "quatro"]
+                    }
+                ]
+            },
+            {
+                tags: ["historia", "segunda guerra", "guerra mundial", "hitler", "nazismo", "aliados", "eixo", "1939", "1945"],
+                items: [
+                    {
+                        level: "Amador",
+                        q: "Em que ano começou e em que ano terminou a Segunda Guerra Mundial?",
+                        a: "Começou em 1939 (invasão da Polônia) e terminou em 1945.",
+                        hint: "Durou 6 anos, começando no final da década de 1930.",
+                        keywords: ["1939", "1945"]
+                    },
+                    {
+                        level: "Fácil",
+                        q: "Quais eram os três principais países que formavam o bloco do Eixo na Segunda Guerra Mundial?",
+                        a: "Alemanha, Itália e Japão.",
+                        hint: "Dois países europeus (liderados por Hitler e Mussolini) e uma potência asiática.",
+                        keywords: ["alemanha", "italia", "itália", "japao", "japão"]
+                    },
+                    {
+                        level: "Difícil",
+                        q: "Qual foi o nome da operação alemã de invasão da União Soviética em 1941 que rompeu o Pacto Germano-Soviético e abriu a Frente Oriental?",
+                        a: "Operação Barbarossa (junho de 1941).",
+                        hint: "Recebeu o nome de um famoso imperador medieval germânico (Barba Ruiva).",
+                        keywords: ["barbarossa", "barba roxa", "barba ruiva"]
+                    },
+                    {
+                        level: "Impossível",
+                        q: "Qual conferência realizada em julho de 1945 definiu a divisão da Alemanha em quatro zonas de ocupação e emitiu o ultimato de rendição incondicional ao Japão?",
+                        a: "Conferência de Potsdam (reunindo Truman, Stalin e Churchill/Attlee).",
+                        hint: "Ocorreu nos arredores de Berlim, após a Conferência de Yalta.",
+                        keywords: ["potsdam"]
+                    }
+                ]
+            },
+            {
+                tags: ["biologia", "mitose", "meiose", "celula", "divisao celular", "cromossomos", "genetica", "dna"],
+                items: [
+                    {
+                        level: "Amador",
+                        q: "Quantas células-filhas são formadas ao final de uma divisão celular por mitose?",
+                        a: "Duas (2) células-filhas geneticamente idênticas à célula-mãe.",
+                        hint: "Na mitose, uma célula se divide ao meio formando um par.",
+                        keywords: ["2", "duas", "identicas", "idênticas"]
+                    },
+                    {
+                        level: "Fácil",
+                        q: "Qual é a principal diferença entre mitose e meiose em relação ao número de cromossomos das células resultantes?",
+                        a: "A mitose mantém o número de cromossomos (equacional, 2n → 2n), enquanto a meiose reduz à metade (reducional, 2n → n).",
+                        hint: "Uma mantém a ploidia original e a outra forma gametas haploides.",
+                        keywords: ["metade", "reduz", "mantem", "mantém", "haploide", "diploide", "2n", "n"]
+                    },
+                    {
+                        level: "Difícil",
+                        q: "Em qual fase da mitose os cromossomos atingem o grau máximo de condensação e se alinham na placa equatorial da célula?",
+                        a: "Na Metáfase.",
+                        hint: "Lembre-se do prefixo 'Meta-' associado ao meio (equador) da célula.",
+                        keywords: ["metafase", "metáfase"]
+                    },
+                    {
+                        level: "Impossível",
+                        q: "Em qual subfase da Prófase I da meiose ocorre o crossing-over (permutação) entre cromátides homólogas, e qual estrutura protéica mantém os homólogos pareados?",
+                        a: "No Paquíteno, estabilizado pelo complexo sinaptonêmico.",
+                        hint: "A sequência da Prófase I é Leptóteno, Zigóteno, Paquíteno, Diplóteno e Diacinese.",
+                        keywords: ["paquiteno", "paquíteno", "sinaptonemico", "sinaptonêmico"]
+                    }
+                ]
+            },
+            {
+                tags: ["programacao", "javascript", "python", "codigo", "algoritmo", "for", "array", "funcao", "variavel", "logica"],
+                items: [
+                    {
+                        level: "Amador",
+                        q: "Em programação, qual estrutura de controle usamos para repetir um bloco de código várias vezes enquanto uma condição for verdadeira?",
+                        a: "Laço de repetição (loop), como 'for' ou 'while'.",
+                        hint: "Em inglês significa 'para' ou 'enquanto'.",
+                        keywords: ["for", "while", "loop", "laco", "laço", "repeticao", "repetição"]
+                    },
+                    {
+                        level: "Fácil",
+                        q: "Em um array (lista) com 5 elementos indexados a partir de zero, qual é o índice do primeiro e do último elemento?",
+                        a: "Primeiro índice é 0 e o último índice é 4.",
+                        hint: "A contagem de índices na maioria das linguagens começa em 0, não em 1.",
+                        keywords: ["0", "4", "zero", "quatro"]
+                    },
+                    {
+                        level: "Difícil",
+                        q: "Qual é a complexidade de tempo (notação Big-O) de uma busca binária em um array ordenado de N elementos e por quê?",
+                        a: "O(log n), pois a cada comparação o espaço de busca é reduzido pela metade.",
+                        hint: "Dividir o problema por 2 sucessivamente gera comportamento logarítmico.",
+                        keywords: ["log", "o(log n)", "logaritmica", "logarítmica", "metade"]
+                    },
+                    {
+                        level: "Impossível",
+                        q: "Em JavaScript, qual é a ordem exata de execução entre código síncrono, Microtasks (Promise.then) e Macrotasks (setTimeout) no Event Loop?",
+                        a: "1º Código síncrono (Call Stack), 2º Microtasks (Promise.then), 3º Macrotasks (setTimeout).",
+                        hint: "A fila de Promises tem prioridade absoluta sobre timers antes da próxima renderização.",
+                        keywords: ["sincrono", "síncrono", "microtask", "promise", "macrotask", "settimeout"]
+                    }
+                ]
+            },
+            {
+                tags: ["direito", "constitucional", "civil", "penal", "contrato", "lei", "crime", "processo"],
+                items: [
+                    {
+                        level: "Amador",
+                        q: "Qual é a lei fundamental e suprema de um país, à qual todas as outras leis devem obedecer?",
+                        a: "A Constituição Federal.",
+                        hint: "No Brasil, a atual foi promulgada em 5 de outubro de 1988.",
+                        keywords: ["constituicao", "constituição", "carta magna"]
+                    },
+                    {
+                        level: "Fácil",
+                        q: "Segundo o Código Civil, quais são os três requisitos de validade de um negócio jurídico (art. 104)?",
+                        a: "Agente capaz, objeto lícito (possível, determinado ou determinável) e forma prescrita ou não defesa em lei.",
+                        hint: "Envolve quem pratica o ato, o conteúdo do ato e como ele é exteriorizado.",
+                        keywords: ["capaz", "licito", "lícito", "forma"]
+                    },
+                    {
+                        level: "Difícil",
+                        q: "Qual a diferença jurídica entre dolo eventual e culpa consciente no Direito Penal?",
+                        a: "No dolo eventual o agente prevê o resultado e assume o risco de produzi-lo; na culpa consciente ele prevê o resultado, mas acredita sinceramente que pode evitá-lo.",
+                        hint: "A diferença está em 'assumir o risco' versus 'confiar que não vai acontecer'.",
+                        keywords: ["assume", "risco", "evitar", "acredita", "preve", "prevê"]
+                    },
+                    {
+                        level: "Impossível",
+                        q: "No controle concentrado de constitucionalidade brasileiro, qual ação é cabível para evitar ou reparar lesão a preceito fundamental resultante de ato do Poder Público quando não houver outro meio eficaz (princípio da subsidiariedade)?",
+                        a: "Arguição de Descumprimento de Preceito Fundamental (ADPF - Lei 9.882/99).",
+                        hint: "Sua sigla tem quatro letras e começa com 'AD...'.",
+                        keywords: ["adpf", "arguicao", "arguição", "preceito fundamental"]
+                    }
+                ]
+            },
+            {
+                tags: ["portugues", "gramatica", "crase", "verbo", "sujeito", "sintaxe", "oracao", "literatura"],
+                items: [
+                    {
+                        level: "Amador",
+                        q: "Qual sinal gráfico indica a fusão da preposição 'a' com o artigo definido feminino 'a'?",
+                        a: "O acento grave (`), fenômeno chamado de crase (à).",
+                        hint: "É o acento inclinado para a esquerda sobre a letra 'a'.",
+                        keywords: ["grave", "crase", "à"]
+                    },
+                    {
+                        level: "Fácil",
+                        q: "Por que NÃO ocorre crase antes de verbos (ex.: 'Começou a chover')?",
+                        a: "Porque verbos não admitem artigo definido feminino antes deles, havendo apenas a preposição 'a'.",
+                        hint: "A crase exige a junção de preposição + artigo feminino.",
+                        keywords: ["artigo", "verbo", "nao admite", "não admite", "preposicao", "preposição"]
+                    },
+                    {
+                        level: "Difícil",
+                        q: "Na frase 'Vendem-se apartamentos na praia', qual é a função sintática do termo 'apartamentos' e como se classifica o 'se'?",
+                        a: "'Apartamentos' é sujeito paciente; 'se' é pronome apassivador (partícula apassivadora).",
+                        hint: "Passe a frase para a voz passiva analítica: 'Apartamentos são vendidos na praia'.",
+                        keywords: ["sujeito", "paciente", "apassivador", "apassivadora"]
+                    },
+                    {
+                        level: "Impossível",
+                        q: "Em períodos compostos, qual a diferença semântica e sintática entre uma oração subordinada adjetiva restritiva e uma explicativa na pontuação?",
+                        a: "A restritiva delimita o sentido do antecedente e vem SEM vírgulas; a explicativa acrescenta uma característica acessória a todo o conjunto e vem isolada POR vírgulas.",
+                        hint: "O uso ou ausência de vírgulas altera completamente se a característica vale para todos ou só para uma parte.",
+                        keywords: ["virgula", "vírgula", "delimita", "restringe", "generaliza", "acessoria", "acessória"]
+                    }
+                ]
+            },
+            {
+                tags: ["fisica", "velocidade", "newton", "forca", "energia", "eletricidade", "ohm", "cinematica"],
+                items: [
+                    {
+                        level: "Amador",
+                        q: "Qual é a fórmula da velocidade escalar média (Vm) usando distância (ΔS) e tempo (Δt)?",
+                        a: "Vm = ΔS / Δt (variação da posição dividida pelo intervalo de tempo).",
+                        hint: "Divida a distância percorrida pelo tempo gasto.",
+                        keywords: ["ds/dt", "Δs/Δt", "distancia", "distância", "tempo", "dividido"]
+                    },
+                    {
+                        level: "Fácil",
+                        q: "O que afirma a Primeira Lei de Newton (Princípio da Inércia)?",
+                        a: "Todo corpo permanece em repouso ou em movimento retilíneo uniforme (MRU) a menos que uma força resultante não nula atue sobre ele.",
+                        hint: "Envolve a tendência natural de manter o estado atual de movimento ou repouso.",
+                        keywords: ["repouso", "movimento", "retilineo", "retilíneo", "uniforme", "forca", "força", "inercia", "inércia"]
+                    },
+                    {
+                        level: "Difícil",
+                        q: "Pela Primeira Lei de Ohm (U = R · i), se a tensão elétrica (U) dobra e a resistência (R) permanece constante, o que acontece com a corrente elétrica (i)?",
+                        a: "A corrente elétrica (i) também dobra, pois é diretamente proporcional à tensão.",
+                        hint: "Se U = R · i e R não muda, U e i variam na mesma proporção.",
+                        keywords: ["dobra", "duplica", "2x", "duas vezes", "proporcional"]
+                    },
+                    {
+                        level: "Impossível",
+                        q: "No lançamento oblíquo no vácuo, qual é o ângulo de lançamento (em relação à horizontal) que proporciona o alcance horizontal máximo para uma mesma velocidade inicial?",
+                        a: "45 graus (pois sen(2θ) atinge seu valor máximo igual a 1 quando 2θ = 90°).",
+                        hint: "Fica exatamente na metade entre o lançamento horizontal (0°) e o vertical (90°).",
+                        keywords: ["45", "quarenta e cinco"]
+                    }
+                ]
+            },
+            {
+                tags: ["quimica", "atomo", "tabela periodica", "ligacao", "mol", "acido", "base", "organica"],
+                items: [
+                    {
+                        level: "Amador",
+                        q: "Quais são as três partículas subatômicas fundamentais que compõem o átomo?",
+                        a: "Prótons (carga positiva), nêutrons (carga neutra) e elétrons (carga negativa).",
+                        hint: "Duas ficam no núcleo e uma orbita na eletrosfera.",
+                        keywords: ["proton", "próton", "neutron", "nêutron", "eletron", "elétron"]
+                    },
+                    {
+                        level: "Fácil",
+                        q: "Qual é a diferença essencial entre uma ligação iônica e uma ligação covalente?",
+                        a: "Na ligação iônica ocorre transferência definitiva de elétrons (formando íons); na covalente ocorre compartilhamento de pares de elétrons.",
+                        hint: "Uma 'doa/recebe' elétrons e a outra 'compartilha' elétrons.",
+                        keywords: ["transferencia", "transferência", "compartilhamento", "compartilha", "ions", "íons"]
+                    },
+                    {
+                        level: "Difícil",
+                        q: "Na escala de pH a 25 °C, uma solução com concentração hidrogeniônica [H⁺] = 10⁻³ mol/L possui qual valor de pH e caráter ácido ou básico?",
+                        a: "pH = 3, possuindo caráter ácido (pois pH < 7).",
+                        hint: "pH = -log[H⁺], e valores abaixo de 7 indicam acidez.",
+                        keywords: ["3", "acido", "ácido", "acida", "ácida"]
+                    },
+                    {
+                        level: "Impossível",
+                        q: "Qual princípio estabelece que, ao se perturbar um sistema em equilíbrio químico (variação de concentração, pressão ou temperatura), o equilíbrio se desloca no sentido de minimizar essa perturbação?",
+                        a: "Princípio de Le Chatelier.",
+                        hint: "Tem nome de um químico francês famoso pelo estudo do equilíbrio químico.",
+                        keywords: ["le chatelier", "chatelier"]
+                    }
+                ]
+            }
+        ];
+
+        // Normaliza texto removendo acentos e pontuação para comparação inteligente
+        function normalizeText(str) {
+            return (str || "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^\w\s²³⁺⁻]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        // Extrai tópicos individuais digitados pelo usuário no campo "O que vai cair"
+        function extractUserTopics(syllabusText) {
+            return syllabusText
+                .split(/[,;\n/|]+|\be\b/gi)
+                .map(t => t.trim())
+                .filter(t => t.length >= 2);
+        }
+
+        // Gera uma questão dinâmica totalmente adaptada aos tópicos exatos que o usuário digitou
+        function buildContextualQuestion(subject, syllabus, grade, level, qIndex) {
+            const topics = extractUserTopics(syllabus);
+            const topic = topics.length > 0
+                ? topics[(qIndex - 1) % topics.length]
+                : syllabus.trim();
+
+            const secondTopic = topics.length > 1
+                ? topics[qIndex % topics.length]
+                : null;
+
+            const templatesByLevel = {
+                "Amador": [
+                    {
+                        q: `Em ${subject} (${grade}), defina com suas palavras o que é "${topic}" e cite um exemplo simples de aplicação.`,
+                        a: `"${topic}" é um conceito fundamental dentro de ${subject}, aplicado diretamente na resolução de situações básicas ligadas a ${syllabus}.`,
+                        hint: `Pense na definição mais direta de "${topic}" dentro de ${subject} e onde ele aparece no dia a dia.`,
+                        keywords: normalizeText(topic).split(" ").filter(w => w.length > 2)
+                    },
+                    {
+                        q: `Qual é a função principal de "${topic}" no estudo de ${subject}?`,
+                        a: `A função principal de "${topic}" é estruturar e explicar os fenômenos/regras essenciais de ${subject} cobrados em ${grade}.`,
+                        hint: `Relacione "${topic}" com o objetivo central da matéria ${subject}.`,
+                        keywords: normalizeText(topic).split(" ").filter(w => w.length > 2)
+                    }
+                ],
+                "Fácil": [
+                    {
+                        q: `Explique as características principais de "${topic}" em ${subject} e como identificá-lo em uma questão de ${grade}.`,
+                        a: `Para identificar "${topic}" em ${subject}, observa-se sua estrutura própria, suas regras de funcionamento e a relação direta com ${syllabus}.`,
+                        hint: `Destaque pelo menos duas propriedades ou regras que diferenciam "${topic}".`,
+                        keywords: normalizeText(topic).split(" ").filter(w => w.length > 2)
+                    },
+                    {
+                        q: `Quais são os elementos ou etapas essenciais que compõem "${topic}" dentro de ${subject}?`,
+                        a: `"${topic}" envolve a identificação dos elementos-base, a aplicação da regra/conceito de ${subject} e a verificação do resultado.`,
+                        hint: `Divida "${topic}" em partes ou passos lógicos de funcionamento.`,
+                        keywords: normalizeText(topic).split(" ").filter(w => w.length > 2)
+                    }
+                ],
+                "Difícil": [
+                    {
+                        q: secondTopic
+                            ? `Compare "${topic}" e "${secondTopic}" em ${subject} (${grade}), apontando uma semelhança e uma diferença decisiva entre eles.`
+                            : `Analise criticamente "${topic}" em ${subject} (${grade}): qual erro ou pegadinha mais comum ocorre na sua aplicação e como evitá-lo?`,
+                        a: secondTopic
+                            ? `Embora ambos integrem ${subject}, "${topic}" e "${secondTopic}" distinguem-se pelos critérios de aplicação, condições de validade e efeitos produzidos.`
+                            : `O erro mais frequente em "${topic}" ocorre ao ignorar suas condições de contorno e exceções específicas dentro de ${subject}.`,
+                        hint: secondTopic
+                            ? `Contraste o critério de uso de "${topic}" frente a "${secondTopic}".`
+                            : `Pense nas exceções e pré-requisitos obrigatórios para "${topic}" ser válido.`,
+                        keywords: normalizeText(topic).split(" ").filter(w => w.length > 2)
+                    },
+                    {
+                        q: `Em uma situação-problema de nível ${grade} envolvendo "${topic}" (${subject}), quais condições precisam ser satisfeitas antes de aplicar a regra ou conceito?`,
+                        a: `É necessário verificar os pressupostos de validade de "${topic}", isolar as variáveis/elementos relevantes em ${subject} e checar possíveis restrições.`,
+                        hint: `Antes de resolver, verifique o que precisa ser verdadeiro no enunciado para "${topic}" funcionar.`,
+                        keywords: normalizeText(topic).split(" ").filter(w => w.length > 2)
+                    }
+                ],
+                "Impossível": [
+                    {
+                        q: secondTopic
+                            ? `Em nível avançado (${grade}), demonstre como "${topic}" se articula estruturalmente com "${secondTopic}" em ${subject} e quais são os limites teóricos dessa relação.`
+                            : `Em nível de rigor máximo (${grade}), formule a justificativa técnica/conceitual completa para "${topic}" em ${subject}, incluindo suas exceções ou casos-limite.`,
+                        a: secondTopic
+                            ? `A articulação entre "${topic}" e "${secondTopic}" exige rigor formal: cada conceito delimita o domínio de validade do outro sob as leis/princípios de ${subject}.`
+                            : `O rigor técnico em "${topic}" demanda demonstrar suas premissas fundamentais, o mecanismo interno de operação em ${subject} e os casos-limite onde a regra geral se altera.`,
+                        hint: `Use terminologia técnica precisa de ${subject}, explicando o "porquê" estrutural e as exceções.`,
+                        keywords: normalizeText(topic).split(" ").filter(w => w.length > 2)
+                    }
+                ]
+            };
+
+            const pool = templatesByLevel[level] || templatesByLevel["Fácil"];
+            const chosen = pool[(qIndex - 1) % pool.length];
+            return {
+                q: chosen.q,
+                a: chosen.a,
+                hint: chosen.hint,
+                keywords: chosen.keywords.length > 0 ? chosen.keywords : ["conceito", "regra", "estrutura"],
+                isContextual: true
+            };
+        }
+
+        // Seleciona a melhor questão combinando banco especializado + gerador contextual
+        function generateNextQuestion() {
+            const normQuery = normalizeText(`${appState.subject} ${appState.syllabus}`);
+            const matchingClusters = KNOWLEDGE_BANK.filter(cluster =>
+                cluster.tags.some(tag => normQuery.includes(normalizeText(tag)))
+            );
+
+            // Coleta questões do banco que batem com o assunto e prioriza o nível selecionado
+            let bankCandidates = [];
+            matchingClusters.forEach(cluster => {
+                const exactLevel = cluster.items.filter(item => item.level === appState.level);
+                const otherLevels = cluster.items.filter(item => item.level !== appState.level);
+                bankCandidates.push(...exactLevel, ...otherLevels);
+            });
+
+            // Filtra questões do banco ainda não feitas nesta sessão
+            const unusedBank = bankCandidates.filter(item => !appState.usedFingerprints.has(item.q));
+
+            // Alterna ou usa questões do banco quando houver correspondência direta
+            if (unusedBank.length > 0 && (appState.questionNumber % 2 === 1 || extractUserTopics(appState.syllabus).length <= 1)) {
+                const selected = unusedBank[0];
+                appState.usedFingerprints.add(selected.q);
+                return {
+                    q: selected.q,
+                    a: selected.a,
+                    hint: selected.hint,
+                    keywords: selected.keywords,
+                    isContextual: false
+                };
+            }
+
+            // Gera questão contextual usando exatamente os tópicos digitados pelo usuário
+            return buildContextualQuestion(
+                appState.subject,
+                appState.syllabus,
+                appState.grade,
+                appState.level,
+                appState.questionNumber
+            );
+        }
+
+        // Avalia a resposta do aluno localmente de forma objetiva e justa
+        function evaluateStudentAnswer(userAnswer, questionObj) {
+            const normAns = normalizeText(userAnswer);
+            const words = normAns.split(" ").filter(Boolean);
+
+            if (words.length === 0) {
+                return { status: "err", score: 0 };
+            }
+
+            // Frases indicando que não sabe
+            const idkPhrases = ["nao sei", "não sei", "sei la", "sei lá", "chute", "pula", "desisto", "?"];
+            if (idkPhrases.some(p => normAns === p || normAns.startsWith("nao sei"))) {
+                return { status: "err", score: 0 };
+            }
+
+            // Verifica correspondência com palavras-chave técnicas
+            const normalizedKeys = questionObj.keywords.map(k => normalizeText(k)).filter(Boolean);
+            let matchedCount = 0;
+            normalizedKeys.forEach(key => {
+                if (normAns.includes(key)) {
+                    matchedCount++;
+                }
+            });
+
+            if (!questionObj.isContextual) {
+                if (matchedCount >= 1 && (matchedCount >= Math.ceil(normalizedKeys.length * 0.5) || normAns.length >= 4)) {
+                    return { status: "ok", score: 1 };
+                }
+                if (matchedCount > 0 || words.length >= 6) {
+                    return { status: "warn", score: 0.5 };
+                }
+                return { status: "err", score: 0 };
+            } else {
+                // Para questões abertas geradas sobre qualquer tópico livre do aluno
+                if (words.length >= 5 && (matchedCount >= 1 || words.length >= 8)) {
+                    return { status: "ok", score: 1 };
+                }
+                if (words.length >= 2) {
+                    return { status: "warn", score: 0.5 };
+                }
+                return { status: "err", score: 0 };
+            }
+        }
+
+        /* =====================================================================
+           CONTROLE DE INTERFACE E DOM
+           ===================================================================== */
+        const sidebar = document.getElementById("sidebar");
+        const mobileBackdrop = document.getElementById("mobileBackdrop");
+        const toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
+        const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+
+        const subjectInput = document.getElementById("subjectInput");
+        const syllabusInput = document.getElementById("syllabusInput");
+        const gradeSelect = document.getElementById("gradeSelect");
+        const customGradeInput = document.getElementById("customGradeInput");
+        const levelButtons = document.querySelectorAll(".level-btn");
+        const startStudyBtn = document.getElementById("startStudyBtn");
+        const resetBtn = document.getElementById("resetBtn");
+
+        const sessionMeta = document.getElementById("sessionMeta");
+        const scoreBadge = document.getElementById("scoreBadge");
+        const noticeBar = document.getElementById("noticeBar");
+        const messagesFeed = document.getElementById("messagesFeed");
+        const emptyState = document.getElementById("emptyState");
+
+        const hintBtn = document.getElementById("hintBtn");
+        const revealBtn = document.getElementById("revealBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const answerInput = document.getElementById("answerInput");
+        const sendBtn = document.getElementById("sendBtn");
+
+        function openSidebar() {
+            sidebar.classList.remove("closed");
+            if (window.innerWidth <= 900) {
+                mobileBackdrop.classList.remove("hidden");
+            }
+        }
+
+        function closeSidebar() {
+            sidebar.classList.add("closed");
+            mobileBackdrop.classList.add("hidden");
+        }
+
+        toggleSidebarBtn.addEventListener("click", () => {
+            if (sidebar.classList.contains("closed")) openSidebar();
+            else closeSidebar();
+        });
+        closeSidebarBtn.addEventListener("click", closeSidebar);
+        mobileBackdrop.addEventListener("click", closeSidebar);
+
+        gradeSelect.addEventListener("change", () => {
+            if (gradeSelect.value === "Outro") {
+                customGradeInput.classList.remove("hidden");
+                customGradeInput.focus();
+            } else {
+                customGradeInput.classList.add("hidden");
+            }
+        });
+
+        levelButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                appState.level = btn.dataset.level;
+                levelButtons.forEach(b => b.classList.toggle("active", b === btn));
+            });
+        });
+
+        function showNotice(text) {
+            noticeBar.textContent = text;
+            noticeBar.style.display = "block";
+        }
+
+        function hideNotice() {
+            noticeBar.style.display = "none";
+            noticeBar.textContent = "";
+        }
+
+        function updateScoreUI() {
+            scoreBadge.textContent = `Acertos: ${appState.correct} / ${appState.total}`;
+        }
+
+        function setQuickButtonsEnabled(enabled) {
+            hintBtn.disabled = !enabled;
+            revealBtn.disabled = !enabled;
+            nextBtn.disabled = !enabled;
+        }
+
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function scrollToBottom() {
+            messagesFeed.scrollTop = messagesFeed.scrollHeight;
+        }
+
+        function appendUserMessage(text) {
+            if (emptyState) emptyState.classList.add("hidden");
+            const row = document.createElement("div");
+            row.className = "msg-row user";
+            row.innerHTML = `<div class="bubble">${escapeHTML(text)}</div>`;
+            messagesFeed.appendChild(row);
+            scrollToBottom();
+        }
+
+        function appendAIMessage(htmlContent) {
+            if (emptyState) emptyState.classList.add("hidden");
+            const row = document.createElement("div");
+            row.className = "msg-row ai";
+            row.innerHTML = `
+                <div class="ai-avatar">IA</div>
+                <div class="bubble">
+                    <div class="bubble-tag">
+                        <span>Tutor IA</span>
+                        <span>${escapeHTML(appState.level)} • ${escapeHTML(appState.grade)}</span>
+                    </div>
+                    <div>${htmlContent}</div>
+                </div>
+            `;
+            messagesFeed.appendChild(row);
+            scrollToBottom();
+        }
+
+        function askQuestion(prefixHtml = "") {
+            appState.questionNumber += 1;
+            const qObj = generateNextQuestion();
+            appState.currentQuestion = qObj;
+
+            const questionText = `<strong>${appState.questionNumber}.</strong> ${escapeHTML(qObj.q)}`;
+            if (prefixHtml) {
+                appendAIMessage(`${prefixHtml}<span class="question-highlight">${questionText}</span>`);
+            } else {
+                appendAIMessage(questionText);
+            }
+        }
+
+        function startStudy() {
+            const subject = subjectInput.value.trim();
+            const syllabus = syllabusInput.value.trim();
+            const grade = gradeSelect.value === "Outro"
+                ? (customGradeInput.value.trim() || "Etapa Livre")
+                : gradeSelect.value;
+
+            if (!subject) {
+                showNotice("Preencha o campo '1. Matéria' antes de iniciar.");
+                subjectInput.focus();
+                return;
+            }
+            if (!syllabus) {
+                showNotice("Preencha o campo '2. O que vai cair na prova / Conteúdo' antes de iniciar.");
+                syllabusInput.focus();
+                return;
+            }
+
+            hideNotice();
+            appState.subject = subject;
+            appState.syllabus = syllabus;
+            appState.grade = grade;
+            appState.active = true;
+            appState.questionNumber = 0;
+            appState.correct = 0;
+            appState.total = 0;
+            appState.usedFingerprints.clear();
+            updateScoreUI();
+
+            sessionMeta.textContent = `${subject} • ${grade} • Nível ${appState.level}`;
+            messagesFeed.innerHTML = "";
+            setQuickButtonsEnabled(true);
+
+            if (window.innerWidth <= 900) {
+                closeSidebar();
+            }
+
+            // ZERO introdução ou saudação: manda direto a pergunta 1
+            askQuestion("");
+            answerInput.focus();
+        }
+
+        function handleSendAnswer() {
+            const text = answerInput.value.trim();
+            if (!text) return;
+
+            if (!appState.active || !appState.currentQuestion) {
+                if (!subjectInput.value.trim()) subjectInput.value = text;
+                if (!syllabusInput.value.trim()) syllabusInput.value = text;
+                answerInput.value = "";
+                autoResize();
+                startStudy();
+                return;
+            }
+
+            answerInput.value = "";
+            autoResize();
+            appendUserMessage(text);
+
+            const evalResult = evaluateStudentAnswer(text, appState.currentQuestion);
+            appState.total += 1;
+
+            let feedbackLine = "";
+            if (evalResult.status === "ok") {
+                appState.correct += 1;
+                feedbackLine = `<span class="correction-ok">✅ Correto.</span> ${escapeHTML(appState.currentQuestion.a)}`;
+            } else if (evalResult.status === "warn") {
+                feedbackLine = `<span class="correction-warn">⚠️ Parcialmente correto.</span> Resposta esperada: ${escapeHTML(appState.currentQuestion.a)}`;
+            } else {
+                feedbackLine = `<span class="correction-err">❌ Incorreto.</span> Resposta correta: ${escapeHTML(appState.currentQuestion.a)}`;
+            }
+
+            updateScoreUI();
+            askQuestion(feedbackLine);
+            answerInput.focus();
+        }
+
+        // Botões Rápidos
+        hintBtn.addEventListener("click", () => {
+            if (!appState.active || !appState.currentQuestion) return;
+            appendAIMessage(`💡 <strong>Dica:</strong> ${escapeHTML(appState.currentQuestion.hint)}`);
+            answerInput.focus();
+        });
+
+        revealBtn.addEventListener("click", () => {
+            if (!appState.active || !appState.currentQuestion) return;
+            appState.total += 1;
+            updateScoreUI();
+            const revealHtml = `<span class="correction-warn">👁️ Resposta:</span> ${escapeHTML(appState.currentQuestion.a)}`;
+            askQuestion(revealHtml);
+            answerInput.focus();
+        });
+
+        nextBtn.addEventListener("click", () => {
+            if (!appState.active) return;
+            askQuestion("");
+            answerInput.focus();
+        });
+
+        startStudyBtn.addEventListener("click", startStudy);
+        sendBtn.addEventListener("click", handleSendAnswer);
+
+        resetBtn.addEventListener("click", () => {
+            appState.active = false;
+            appState.questionNumber = 0;
+            appState.correct = 0;
+            appState.total = 0;
+            appState.currentQuestion = null;
+            appState.usedFingerprints.clear();
+            updateScoreUI();
+            setQuickButtonsEnabled(false);
+            hideNotice();
+
+            messagesFeed.innerHTML = "";
+            if (emptyState) {
+                emptyState.classList.remove("hidden");
+                messagesFeed.appendChild(emptyState);
+            }
+            sessionMeta.textContent = "Modo Instantâneo Offline-First • Configure ao lado e clique em Iniciar Estudo";
+            openSidebar();
+        });
+
+        function autoResize() {
+            answerInput.style.height = "auto";
+            answerInput.style.height = Math.min(answerInput.scrollHeight, 130) + "px";
+        }
+
+        answerInput.addEventListener("input", autoResize);
+        answerInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSendAnswer();
+            }
+        });
+    </script>
+</body>
+</html>
+```
