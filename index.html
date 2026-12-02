@@ -54,6 +54,11 @@ h2 {
     margin-top: 0;
 }
 
+h3 {
+    color: #62eaf2;
+    margin-top: 25px;
+}
+
 label {
     display: block;
     margin-top: 15px;
@@ -119,13 +124,10 @@ button:hover {
     background: #a52b39;
 }
 
-#studyArea {
-    display: none;
-}
-
+#studyArea,
+#lessonArea,
 #resultArea {
     display: none;
-    text-align: center;
 }
 
 .question {
@@ -174,6 +176,23 @@ button:hover {
     margin-top: 15px;
 }
 
+.lesson-example {
+    background: #071923;
+    border-left: 4px solid #00d9e8;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+    line-height: 1.7;
+}
+
+.math-result {
+    color: #00e5f0;
+    font-size: 25px;
+    font-weight: bold;
+    text-align: center;
+    margin: 15px 0;
+}
+
 footer {
     text-align: center;
     padding: 25px;
@@ -192,10 +211,14 @@ footer {
 
 <div class="container">
 
+    <!-- CONFIGURAÇÕES -->
+
     <section class="card" id="configArea">
+
         <h2>Prepare seus estudos</h2>
 
         <label for="year">Escolha seu nível escolar:</label>
+
         <select id="year">
             <option>1º ano do Ensino Fundamental</option>
             <option>2º ano do Ensino Fundamental</option>
@@ -226,6 +249,7 @@ footer {
         </select>
 
         <label for="level">Escolha a dificuldade:</label>
+
         <select id="level">
             <option>Amador</option>
             <option>Fácil</option>
@@ -235,12 +259,23 @@ footer {
         </select>
 
         <label for="subject">Qual é a matéria?</label>
-        <input id="subject" type="text" placeholder="Ex.: Matemática">
+
+        <input
+            id="subject"
+            type="text"
+            placeholder="Ex.: Matemática"
+        >
 
         <label for="topic">Qual é o assunto específico?</label>
-        <input id="topic" type="text" placeholder="Ex.: Divisão">
+
+        <input
+            id="topic"
+            type="text"
+            placeholder="Ex.: Divisão"
+        >
 
         <label for="amount">Quantas perguntas deseja responder?</label>
+
         <select id="amount">
             <option value="5">5 perguntas</option>
             <option value="10" selected>10 perguntas</option>
@@ -251,14 +286,132 @@ footer {
         <label for="content">
             Cole aqui o conteúdo que vai cair na prova (opcional):
         </label>
-        <textarea id="content" placeholder="Cole seu resumo, texto ou conteúdo da matéria..."></textarea>
+
+        <textarea
+            id="content"
+            placeholder="Cole seu resumo, texto ou conteúdo da matéria..."
+        ></textarea>
 
         <button class="start-btn" onclick="startStudy()">
             COMEÇAR A ESTUDAR
         </button>
+
     </section>
 
+
+    <!-- AULA DE DIVISÃO -->
+
+    <section class="card" id="lessonArea">
+
+        <h2>📚 Aprendendo a dividir</h2>
+
+        <p>
+            Antes de começar as questões, vamos aprender como funciona
+            a divisão.
+        </p>
+
+        <h3>1. O que é divisão?</h3>
+
+        <p>
+            Dividir é repartir uma quantidade em partes iguais.
+        </p>
+
+        <div class="lesson-example">
+            Imagine que você tem 12 balas e quer dividir igualmente
+            entre 3 pessoas.
+
+            <div class="math-result">
+                12 ÷ 3 = 4
+            </div>
+
+            Cada pessoa receberá 4 balas.
+        </div>
+
+        <h3>2. Como fazer uma divisão?</h3>
+
+        <div class="lesson-example">
+
+            Vamos resolver:
+
+            <div class="math-result">
+                84 ÷ 4
+            </div>
+
+            <p><strong>Primeiro passo:</strong></p>
+
+            Pegamos o primeiro número, que é 8.
+
+            <p>
+                8 dividido por 4 é igual a 2.
+            </p>
+
+            <p><strong>Segundo passo:</strong></p>
+
+            Agora baixamos o número 4.
+
+            <p>
+                4 dividido por 4 é igual a 1.
+            </p>
+
+            <p><strong>Terceiro passo:</strong></p>
+
+            Juntamos os resultados: 2 e 1.
+
+            <div class="math-result">
+                84 ÷ 4 = 21
+            </div>
+
+        </div>
+
+        <h3>3. E quando sobra um número?</h3>
+
+        <div class="lesson-example">
+
+            Imagine que temos 10 balas para dividir entre 3 pessoas.
+
+            <div class="math-result">
+                10 ÷ 3 = 3 e sobra 1
+            </div>
+
+            Cada pessoa recebe 3 balas e sobra 1 bala.
+
+            Essa sobra é chamada de resto da divisão.
+
+        </div>
+
+        <h3>4. Como conferir se a divisão está certa?</h3>
+
+        <div class="lesson-example">
+
+            Multiplique o resultado pelo número que dividiu.
+
+            <p>
+                84 ÷ 4 = 21
+            </p>
+
+            <p>
+                Agora confira:
+            </p>
+
+            <div class="math-result">
+                21 × 4 = 84
+            </div>
+
+            Se chegar ao número inicial, a divisão está correta!
+
+        </div>
+
+        <button class="start-btn" onclick="beginQuestions()">
+            ENTENDI! COMEÇAR AS QUESTÕES
+        </button>
+
+    </section>
+
+
+    <!-- QUESTÕES -->
+
     <section class="card" id="studyArea">
+
         <h2 id="studyTitle">Estudo</h2>
 
         <p class="info" id="studyInfo"></p>
@@ -275,19 +428,31 @@ footer {
 
         <div class="feedback" id="feedback"></div>
 
-        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+        <button
+            class="next-btn"
+            id="nextBtn"
+            onclick="nextQuestion()"
+        >
             PRÓXIMA PERGUNTA
         </button>
+
     </section>
 
+
+    <!-- RESULTADO -->
+
     <section class="card" id="resultArea">
+
         <h2>Resultado final</h2>
+
         <h1 id="finalScore"></h1>
+
         <p id="finalMessage"></p>
 
         <button class="restart-btn" onclick="restartStudy()">
             ESTUDAR NOVAMENTE
         </button>
+
     </section>
 
 </div>
@@ -295,6 +460,7 @@ footer {
 <footer>
     Estudante Inteligente — Plataforma de estudos
 </footer>
+
 
 <script>
 
@@ -306,9 +472,11 @@ let config = {};
 
 const $ = id => document.getElementById(id);
 
+
 function shuffle(array) {
     return array.sort(() => Math.random() - 0.5);
 }
+
 
 function normalize(text) {
     return text
@@ -317,14 +485,18 @@ function normalize(text) {
         .replace(/[\u0300-\u036f]/g, "");
 }
 
+
 function randomNumber(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+
 function uniqueOptions(correct, alternatives) {
+
     const options = [String(correct)];
 
     for (let value of shuffle(alternatives)) {
+
         value = String(value);
 
         if (!options.includes(value)) {
@@ -337,34 +509,48 @@ function uniqueOptions(correct, alternatives) {
     let extra = 1;
 
     while (options.length < 4) {
+
         const value = String(Number(correct) + extra);
+
         if (!options.includes(value)) {
             options.push(value);
         }
+
         extra++;
     }
 
     return shuffle(options);
 }
 
+
 function getDifficultyRange() {
+
     switch (config.level) {
+
         case "Amador":
             return 10;
+
         case "Fácil":
             return 30;
+
         case "Médio":
             return 100;
+
         case "Difícil":
             return 500;
+
         case "Impossível":
             return 2000;
+
         default:
             return 50;
     }
 }
 
-function makeMathQuestion(operation, difficulty) {
+
+// CRIA PERGUNTAS MATEMÁTICAS
+
+function makeMathQuestion(operation) {
 
     let a, b, answer, question, alternatives = [];
 
@@ -373,7 +559,9 @@ function makeMathQuestion(operation, difficulty) {
     if (operation === "divisao") {
 
         b = randomNumber(2, Math.max(5, Math.floor(max / 5)));
+
         answer = randomNumber(2, Math.max(5, Math.floor(max / 2)));
+
         a = b * answer;
 
         const variations = [
@@ -392,14 +580,13 @@ function makeMathQuestion(operation, difficulty) {
             answer * 2
         ];
 
-        if (answer - randomNumber(2, 8) < 0) {
-            alternatives.push(answer + 3);
-        }
+    }
 
-    } else if (operation === "multiplicacao") {
+    else if (operation === "multiplicacao") {
 
         a = randomNumber(2, max);
         b = randomNumber(2, max);
+
         answer = a * b;
 
         question = `Quanto é ${a} × ${b}?`;
@@ -412,22 +599,28 @@ function makeMathQuestion(operation, difficulty) {
             a + b
         ];
 
-    } else if (operation === "adicao") {
+    }
+
+    else if (operation === "adicao") {
 
         a = randomNumber(1, max);
         b = randomNumber(1, max);
+
         answer = a + b;
 
-        question = `Quanto é ${a.toLocaleString("pt-BR")} + ${b.toLocaleString("pt-BR")}?`;
+        question =
+            `Quanto é ${a.toLocaleString("pt-BR")} + ${b.toLocaleString("pt-BR")}?`;
 
         alternatives = [
             answer + randomNumber(1, 10),
             answer - randomNumber(1, 10),
-            a + b + 20,
+            answer + 20,
             answer + 50
         ];
 
-    } else if (operation === "subtracao") {
+    }
+
+    else if (operation === "subtracao") {
 
         a = randomNumber(1, max);
         b = randomNumber(1, max);
@@ -438,7 +631,8 @@ function makeMathQuestion(operation, difficulty) {
 
         answer = a - b;
 
-        question = `Quanto é ${a.toLocaleString("pt-BR")} - ${b.toLocaleString("pt-BR")}?`;
+        question =
+            `Quanto é ${a.toLocaleString("pt-BR")} - ${b.toLocaleString("pt-BR")}?`;
 
         alternatives = [
             answer + randomNumber(1, 10),
@@ -446,6 +640,7 @@ function makeMathQuestion(operation, difficulty) {
             answer + 20,
             answer + 50
         ];
+
     }
 
     return {
@@ -454,6 +649,9 @@ function makeMathQuestion(operation, difficulty) {
         opts: uniqueOptions(answer, alternatives)
     };
 }
+
+
+// PROBLEMA DE DIVISÃO DO COTIDIANO
 
 function makeWordProblem() {
 
@@ -477,6 +675,9 @@ function makeWordProblem() {
         ])
     };
 }
+
+
+// CRIA TODAS AS QUESTÕES
 
 function makeQuestions(text, amount, topic, subject) {
 
@@ -517,30 +718,26 @@ function makeQuestions(text, amount, topic, subject) {
         operation = "subtracao";
     }
 
-    else if (normalizedSubject.includes("matematica")) {
-        if (normalizedTopic.includes("frac")) {
-            operation = null;
-        }
-    }
-
     const result = [];
 
     if (operation) {
 
         for (let i = 0; i < amount; i++) {
 
-            // A cada quatro questões, inclui um problema do cotidiano.
             if (operation === "divisao" && i % 4 === 3) {
                 result.push(makeWordProblem());
             } else {
                 result.push(makeMathQuestion(operation));
             }
+
         }
 
         return result;
     }
 
-    // Para outros assuntos, usa frases do conteúdo informado.
+
+    // PERGUNTAS BASEADAS NO TEXTO INFORMADO
+
     const sentences = text
         .split(/[.!?;\n]+/)
         .map(s => s.trim())
@@ -553,6 +750,7 @@ function makeQuestions(text, amount, topic, subject) {
         for (let i = 0; i < amount; i++) {
 
             const sentence = selected[i % selected.length];
+
             const words = sentence.split(/\s+/);
 
             if (words.length < 5) continue;
@@ -569,7 +767,9 @@ function makeQuestions(text, amount, topic, subject) {
             const options = [correct];
 
             for (let j = 0; j < words.length; j++) {
-                const candidate = words[j].replace(/[.,;:!?]/g, "");
+
+                const candidate =
+                    words[j].replace(/[.,;:!?]/g, "");
 
                 if (
                     candidate.length > 3 &&
@@ -586,6 +786,7 @@ function makeQuestions(text, amount, topic, subject) {
             }
 
             const questionWords = [...words];
+
             questionWords[position] = "________";
 
             result.push({
@@ -593,11 +794,14 @@ function makeQuestions(text, amount, topic, subject) {
                 a: correct,
                 opts: shuffle(options)
             });
+
         }
+
     }
 
-    // Perguntas de reserva quando não há conteúdo suficiente.
+
     while (result.length < amount) {
+
         result.push({
             q: `Qual alternativa está relacionada ao assunto ${topic}?`,
             a: topic,
@@ -608,24 +812,37 @@ function makeQuestions(text, amount, topic, subject) {
                 "Nenhuma das alternativas"
             ])
         });
+
     }
 
     return result.slice(0, amount);
 }
 
+
+// INICIA O ESTUDO
+
 function startStudy() {
 
     config = {
+
         year: $("year").value,
+
         level: $("level").value,
+
         subject: $("subject").value.trim() || "Conhecimentos gerais",
+
         topic: $("topic").value.trim() || $("subject").value.trim() || "o tema escolhido",
+
         amount: Number($("amount").value),
+
         content: $("content").value.trim()
+
     };
 
     if (!config.subject || !config.topic) {
+
         alert("Preencha a matéria e o assunto antes de começar.");
+
         return;
     }
 
@@ -642,16 +859,44 @@ function startStudy() {
 
     $("configArea").style.display = "none";
     $("resultArea").style.display = "none";
-    $("studyArea").style.display = "block";
+    $("studyArea").style.display = "none";
+    $("lessonArea").style.display = "none";
 
     $("studyTitle").textContent = config.subject;
+
     $("studyInfo").textContent =
         config.year + " • " +
         config.topic + " • " +
         config.level;
 
-    render();
+    if (normalize(config.topic).includes("divis")) {
+
+        $("lessonArea").style.display = "block";
+
+    } else {
+
+        $("studyArea").style.display = "block";
+
+        render();
+
+    }
 }
+
+
+// COMEÇA AS QUESTÕES DEPOIS DA AULA
+
+function beginQuestions() {
+
+    $("lessonArea").style.display = "none";
+
+    $("studyArea").style.display = "block";
+
+    render();
+
+}
+
+
+// MOSTRA A QUESTÃO
 
 function render() {
 
@@ -673,18 +918,26 @@ function render() {
 
     $("nextBtn").style.display = "none";
 
+    $("nextBtn").textContent = "PRÓXIMA PERGUNTA";
+
     q.opts.forEach(option => {
 
         const button = document.createElement("button");
 
         button.className = "option";
+
         button.textContent = option;
 
         button.onclick = () => answer(option, button);
 
         $("options").appendChild(button);
+
     });
+
 }
+
+
+// CONFERE A RESPOSTA
 
 function answer(choice, button) {
 
@@ -694,8 +947,9 @@ function answer(choice, button) {
 
     const q = questions[index];
 
-    const correct = String(choice).trim().toLowerCase() ===
-                    String(q.a).trim().toLowerCase();
+    const correct =
+        String(choice).trim().toLowerCase() ===
+        String(q.a).trim().toLowerCase();
 
     const buttons = document.querySelectorAll(".option");
 
@@ -709,13 +963,15 @@ function answer(choice, button) {
         ) {
             btn.classList.add("correct");
         }
+
     });
 
     if (correct) {
 
         score++;
 
-        $("feedback").textContent = "Muito bem! Resposta correta!";
+        $("feedback").textContent =
+            "Muito bem! Resposta correta!";
 
         $("feedback").style.color = "#36e69a";
 
@@ -727,6 +983,7 @@ function answer(choice, button) {
             "Resposta incorreta. A resposta certa é: " + q.a;
 
         $("feedback").style.color = "#ff7885";
+
     }
 
     $("counter").textContent =
@@ -735,24 +992,39 @@ function answer(choice, button) {
     $("nextBtn").style.display = "block";
 
     if (index === questions.length - 1) {
+
         $("nextBtn").textContent = "VER RESULTADO";
+
     }
+
 }
+
+
+// PRÓXIMA QUESTÃO
 
 function nextQuestion() {
 
     index++;
 
     if (index >= questions.length) {
+
         showResult();
+
     } else {
+
         render();
+
     }
+
 }
+
+
+// RESULTADO FINAL
 
 function showResult() {
 
     $("studyArea").style.display = "none";
+
     $("resultArea").style.display = "block";
 
     const percentage = Math.round(
@@ -767,29 +1039,42 @@ function showResult() {
         $("finalMessage").textContent =
             `Excelente! Você acertou ${percentage}% das questões.`;
 
-    } else if (percentage >= 70) {
+    }
+
+    else if (percentage >= 70) {
 
         $("finalMessage").textContent =
             `Muito bom! Você acertou ${percentage}% das questões.`;
 
-    } else if (percentage >= 50) {
+    }
+
+    else if (percentage >= 50) {
 
         $("finalMessage").textContent =
             `Você acertou ${percentage}%. Continue estudando para melhorar!`;
 
-    } else {
+    }
+
+    else {
 
         $("finalMessage").textContent =
             `Você acertou ${percentage}%. Vale a pena revisar o conteúdo e tentar novamente.`;
+
     }
 
     $("progressBar").style.width = "100%";
+
 }
+
+
+// VOLTA PARA O INÍCIO
 
 function restartStudy() {
 
     $("resultArea").style.display = "none";
+
     $("configArea").style.display = "block";
+
 }
 
 </script>
