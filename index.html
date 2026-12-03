@@ -1,408 +1,1186 @@
-require("dotenv").config();
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudante Inteligente</title>
 
-const express = require("express");
-const OpenAI = require("openai");
-const path = require("path");
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
 
-const app = express();
-
-app.use(express.json({ limit: "1mb" }));
-
-app.use(express.static(
-    path.join(__dirname, "public")
-));
-
-const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY
-});
-
-const MODEL = process.env.OPENAI_MODEL || "gpt-6.2-sol";
-
-
-// FUNÇÃO DE CONEXÃO COM A IA
-
-async function consultarIA(instructions, input) {
-
-    const response = await client.responses.create({
-        model: MODEL,
-        instructions,
-        input
-    });
-
-    return response.output_text;
+:root{
+--bg:#07111f;
+--card:#101f32;
+--card2:#172a40;
+--cyan:#00d9ff;
+--blue:#1769ff;
+--text:#f4f8ff;
+--muted:#a9bbd0;
+--green:#20d69b;
+--red:#ff6178;
 }
 
-
-// CONVERTER RESPOSTA EM JSON
-
-function converterJSON(texto) {
-
-    const limpo = texto
-        .replace(/```json/gi, "")
-        .replace(/```/g, "")
-        .trim();
-
-    const inicio = limpo.indexOf("{");
-    const fim = limpo.lastIndexOf("}");
-
-    if (inicio === -1 || fim === -1) {
-        throw new Error("Resposta inválida da inteligência artificial.");
-    }
-
-    return JSON.parse(
-        limpo.substring(inicio, fim + 1)
-    );
+body{
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+min-height:100vh;
 }
 
-
-// VALIDAR CAMPOS
-
-function validarTexto(valor, nome, maximo = 12000) {
-
-    if (typeof valor !== "string" || !valor.trim()) {
-        throw new Error(`O campo ${nome} é obrigatório.`);
-    }
-
-    if (valor.length > maximo) {
-        throw new Error(`O campo ${nome} é muito longo.`);
-    }
-
-    return valor.trim();
+header{
+padding:24px 16px;
+background:linear-gradient(135deg,#102c4d,#075c85);
+text-align:center;
+border-bottom:2px solid var(--cyan);
 }
 
+header h1{
+font-size:27px;
+color:white;
+}
 
-// ROTA DE AULA
+header p{
+margin-top:9px;
+color:#c7eaff;
+font-size:13px;
+}
 
-app.post("/api/aula", async (req, res) => {
+.credit{
+font-size:11px;
+margin-top:13px;
+letter-spacing:1px;
+color:var(--cyan);
+font-weight:bold;
+}
 
-    try {
+.container{
+width:100%;
+max-width:900px;
+margin:auto;
+padding:18px;
+}
 
-        const materia = validarTexto(req.body.materia, "matéria", 100);
-        const assunto = validarTexto(req.body.assunto, "assunto", 200);
-        const serie = validarTexto(req.body.serie, "série", 100);
+.tabs{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin-bottom:18px;
+}
 
-        const dificuldade = req.body.dificuldade || "Médio";
-        const conteudo = String(req.body.conteudo || "").slice(0, 12000);
+.tab{
+border:1px solid #29435d;
+background:var(--card);
+color:white;
+padding:13px 5px;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+}
 
-        const instructions = `
-Você é o Professor Inteligente, um professor particular
-especializado em educação.
+.tab.active{
+background:var(--blue);
+border-color:var(--cyan);
+}
 
-Sua missão é ensinar qualquer matéria, em qualquer nível escolar.
+.card{
+background:var(--card);
+border:1px solid #263c54;
+padding:20px;
+border-radius:15px;
+margin-bottom:16px;
+}
 
-REGRAS:
+h2{
+font-size:21px;
+margin-bottom:15px;
+color:var(--cyan);
+}
 
-1. Explique de maneira didática.
-2. Adapte a linguagem à série do aluno.
-3. Dê exemplos práticos.
-4. Divida assuntos difíceis em etapas.
-5. Não invente informações.
-6. Ensine antes de cobrar exercícios.
-7. Não faça uma explicação superficial.
-8. Use português brasileiro.
-9. Quando for Matemática, mostre cálculos passo a passo.
-10. Quando for História ou Ciências, explique os conceitos e acontecimentos.
+h3{
+margin:15px 0 8px;
+color:var(--cyan);
+}
 
-Retorne somente JSON válido neste formato:
+label{
+display:block;
+margin:14px 0 7px;
+font-size:13px;
+color:var(--muted);
+}
 
+input,select,textarea{
+width:100%;
+padding:13px;
+border-radius:9px;
+border:1px solid #34506d;
+background:#091727;
+color:white;
+font-size:15px;
+outline:none;
+}
+
+textarea{
+min-height:100px;
+resize:vertical;
+}
+
+button{
+font-size:14px;
+}
+
+.main-btn{
+width:100%;
+padding:15px;
+margin-top:15px;
+background:linear-gradient(90deg,#087bff,#00c8e8);
+color:white;
+font-weight:bold;
+border:0;
+border-radius:10px;
+cursor:pointer;
+}
+
+.secondary{
+background:var(--card2);
+border:1px solid #385674;
+color:white;
+padding:12px;
+border-radius:9px;
+cursor:pointer;
+}
+
+.hidden{display:none!important}
+
+.result{
+background:#0b2940;
+border-left:4px solid var(--cyan);
+padding:15px;
+border-radius:8px;
+margin-top:15px;
+line-height:1.7;
+}
+
+.question{
+font-size:18px;
+line-height:1.5;
+margin:15px 0;
+}
+
+.option{
+width:100%;
+text-align:left;
+background:#172b40;
+border:1px solid #35516e;
+color:white;
+padding:14px;
+margin:7px 0;
+border-radius:9px;
+cursor:pointer;
+}
+
+.option:hover{
+border-color:var(--cyan);
+}
+
+.option.correct{
+background:#07543f;
+border-color:var(--green);
+}
+
+.option.wrong{
+background:#652536;
+border-color:var(--red);
+}
+
+.feedback{
+padding:13px;
+border-radius:9px;
+margin-top:12px;
+line-height:1.5;
+background:#0a2940;
+}
+
+.progress{
+height:8px;
+background:#26384d;
+border-radius:20px;
+overflow:hidden;
+margin:15px 0;
+}
+
+.progress div{
+height:100%;
+background:var(--cyan);
+width:0%;
+transition:.3s;
+}
+
+.chat-box{
+height:300px;
+overflow-y:auto;
+background:#091727;
+padding:12px;
+border-radius:10px;
+margin-bottom:12px;
+}
+
+.message{
+padding:11px;
+border-radius:10px;
+margin:8px 0;
+max-width:90%;
+line-height:1.5;
+white-space:pre-wrap;
+}
+
+.bot{
+background:#173650;
+}
+
+.user{
+background:#075a91;
+margin-left:auto;
+}
+
+.small{
+color:var(--muted);
+font-size:12px;
+line-height:1.5;
+margin-top:10px;
+}
+
+footer{
+text-align:center;
+padding:25px;
+color:#71869d;
+font-size:12px;
+}
+
+@media(max-width:500px){
+.container{padding:12px}
+.card{padding:15px}
+header h1{font-size:23px}
+.tab{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎓 ESTUDANTE INTELIGENTE</h1>
+<p>Sua plataforma de aprendizagem</p>
+<div class="credit">
+CRIADO POR ERICK MATHEUS SILVA PAIXÃO
+</div>
+</header>
+
+<div class="container">
+
+<div class="tabs">
+<button class="tab active" onclick="abrirAba('inicio',this)">🏠 Início</button>
+<button class="tab" onclick="abrirAba('aula',this)">📚 Professor</button>
+<button class="tab" onclick="abrirAba('chat',this)">💬 Dúvidas</button>
+</div>
+
+<section id="inicio">
+
+<div class="card">
+<h2>Vamos estudar?</h2>
+<p class="small">Configure seu estudo para receber uma aula e um simulado sobre o conteúdo escolhido.</p>
+
+<label>Escolha seu nível</label>
+<select id="serie">
+<option>1º ano do Ensino Fundamental</option>
+<option>2º ano do Ensino Fundamental</option>
+<option>3º ano do Ensino Fundamental</option>
+<option>4º ano do Ensino Fundamental</option>
+<option>5º ano do Ensino Fundamental</option>
+<option>6º ano do Ensino Fundamental</option>
+<option>7º ano do Ensino Fundamental</option>
+<option>8º ano do Ensino Fundamental</option>
+<option>9º ano do Ensino Fundamental</option>
+<option>1º ano do Ensino Médio</option>
+<option>2º ano do Ensino Médio</option>
+<option>3º ano do Ensino Médio</option>
+<option>Ensino Técnico</option>
+<option>Graduação</option>
+<option>Pós-graduação</option>
+<option>Mestrado</option>
+<option>Doutorado</option>
+</select>
+
+<label>Matéria</label>
+<select id="materia">
+<option>Matemática</option>
+<option>Português</option>
+<option>Ciências</option>
+<option>História</option>
+<option>Geografia</option>
+<option>Inglês</option>
+<option>Física</option>
+<option>Química</option>
+<option>Biologia</option>
+<option>Filosofia</option>
+<option>Sociologia</option>
+<option>Informática</option>
+</select>
+
+<label>Assunto</label>
+<input id="assunto" placeholder="Ex.: Energia, divisão, frações...">
+
+<label>Conteúdo específico da prova</label>
+<textarea id="conteudo" placeholder="Escreva aqui o que vai cair na sua prova. Ex.: energia elétrica, térmica, solar e eólica."></textarea>
+
+<label>Dificuldade</label>
+<select id="dificuldade">
+<option>Amador</option>
+<option>Fácil</option>
+<option selected>Médio</option>
+<option>Difícil</option>
+<option>Impossível</option>
+</select>
+
+<button class="main-btn" onclick="gerarAula()">
+📚 COMEÇAR A AULA
+</button>
+</div>
+
+<div class="card">
+<h2>📊 Seu desempenho</h2>
+<p id="estatisticas">Simulados realizados: 0<br>Acertos: 0<br>Erros: 0</p>
+</div>
+
+</section>
+
+<section id="aula" class="hidden">
+
+<div class="card">
+<h2 id="tituloAula">👨‍🏫 Professor</h2>
+<div id="conteudoAula">
+<p>Primeiro escolha uma matéria e um assunto na página inicial.</p>
+</div>
+<button id="botaoSimulado" class="main-btn hidden" onclick="comecarSimulado()">
+ENTENDI! COMEÇAR SIMULADO
+</button>
+</div>
+
+<div class="card hidden" id="areaSimulado">
+<h2>📝 Simulado</h2>
+<div id="contador"></div>
+<div class="progress"><div id="barra"></div></div>
+<div id="questao"></div>
+<div id="alternativas"></div>
+<div id="feedback"></div>
+<button id="proxima" class="main-btn hidden" onclick="proximaQuestao()">PRÓXIMA QUESTÃO</button>
+</div>
+
+<div class="card hidden" id="resultado">
+<h2>🏆 Resultado final</h2>
+<div id="resultadoTexto"></div>
+<button class="main-btn" onclick="voltarInicio()">VOLTAR AO INÍCIO</button>
+</div>
+
+</section>
+
+<section id="chat" class="hidden">
+<div class="card">
+<h2>💬 Tire suas dúvidas</h2>
+<p class="small">Converse com o assistente de estudos offline.</p>
+
+<div class="chat-box" id="mensagens">
+<div class="message bot">Olá! Sou seu assistente de estudos. Qual é sua dúvida?</div>
+</div>
+
+<input id="mensagem" placeholder="Digite sua pergunta..." onkeydown="if(event.key==='Enter')enviar()">
+
+<button class="main-btn" onclick="enviar()">ENVIAR MENSAGEM</button>
+</div>
+</section>
+
+</div>
+
+<footer>
+ESTUDANTE INTELIGENTE • Aprender é evoluir.
+</footer>
+
+<script>
+
+let configuracao={};
+let questoes=[];
+let indice=0;
+let acertos=0;
+let erros=0;
+let totalSimulados=0;
+let respostaMarcada=false;
+
+function abrirAba(nome,botao){
+document.querySelectorAll('section').forEach(x=>x.classList.add('hidden'));
+document.getElementById(nome).classList.remove('hidden');
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+if(botao)botao.classList.add('active');
+}
+
+function voltarInicio(){
+document.getElementById('areaSimulado').classList.add('hidden');
+document.getElementById('resultado').classList.add('hidden');
+abrirAba('inicio',document.querySelector('.tab'));
+}
+
+function escapar(texto){
+return String(texto).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function obterConfiguracao(){
+let serie=document.getElementById('serie').value;
+let materia=document.getElementById('materia').value;
+let assunto=document.getElementById('assunto').value.trim();
+let conteudo=document.getElementById('conteudo').value.trim();
+let dificuldade=document.getElementById('dificuldade').value;
+
+if(!assunto){
+alert('Digite o assunto que deseja estudar!');
+return null;
+}
+
+return {serie,materia,assunto,conteudo,dificuldade};
+}
+
+function gerarAula(){
+let c=obterConfiguracao();
+if(!c)return;
+
+configuracao=c;
+
+let texto=c.conteudo || c.assunto;
+
+document.getElementById('tituloAula').textContent='👨‍🏫 Aula: '+c.assunto;
+
+let explicacao=explicacoes[c.materia] || explicacoes['Geral'];
+
+document.getElementById('conteudoAula').innerHTML=`
+<h3>📖 Introdução</h3>
+<p>Hoje vamos estudar <b>${escapar(c.assunto)}</b>, na matéria de ${escapar(c.materia)}.</p>
+
+<h3>🎯 Seu conteúdo</h3>
+<p>${escapar(texto)}</p>
+
+<h3>🧠 Como estudar esse assunto</h3>
+<p>${explicacao}</p>
+
+<h3>📌 Dicas do professor</h3>
+<p>1. Leia o conteúdo com atenção.</p>
+<p>2. Identifique as palavras e ideias principais.</p>
+<p>3. Procure exemplos práticos.</p>
+<p>4. Faça o simulado para verificar o que aprendeu.</p>
+
+<div class="result">
+<b>Resumo:</b><br>
+O assunto da sua aula é ${escapar(c.assunto)}. Estude os pontos apresentados e tente explicar o conteúdo com suas próprias palavras.
+</div>
+
+<p class="small">Nível: ${escapar(c.serie)} • Dificuldade: ${escapar(c.dificuldade)}</p>
+`;
+
+document.getElementById('botaoSimulado').classList.remove('hidden');
+abrirAba('aula',document.querySelectorAll('.tab')[1]);
+}
+
+const explicacoes={
+'Matemática':'A Matemática trabalha com números, operações, medidas, formas e raciocínio lógico. Para aprender, observe os dados do problema, identifique a operação necessária e resolva cada etapa.',
+'Português':'O estudo de Português envolve leitura, interpretação, escrita, gramática e comunicação. Leia os textos com atenção e observe o sentido das palavras dentro das frases.',
+'Ciências':'As Ciências estudam a natureza, os seres vivos, o corpo humano, a matéria, a energia e os fenômenos naturais. Observe como o conteúdo aparece no cotidiano.',
+'História':'A História estuda as sociedades humanas ao longo do tempo. Observe os acontecimentos, suas causas, consequências e a relação entre diferentes períodos.',
+'Geografia':'A Geografia estuda o espaço geográfico, a natureza, a população e as relações entre sociedade e ambiente.',
+'Inglês':'O Inglês envolve vocabulário, leitura, escrita, compreensão e comunicação. Observe o significado das palavras e como elas são utilizadas nas frases.',
+'Física':'A Física estuda fenômenos naturais, movimento, forças, energia, calor, luz e eletricidade.',
+'Química':'A Química estuda a matéria, suas propriedades, transformações e composição.',
+'Biologia':'A Biologia estuda os seres vivos, suas estruturas, funções, evolução e relações com o ambiente.',
+'Filosofia':'A Filosofia investiga questões fundamentais sobre conhecimento, existência, ética e pensamento crítico.',
+'Sociologia':'A Sociologia estuda a sociedade, as relações sociais, as instituições e os comportamentos coletivos.',
+'Informática':'A Informática envolve computadores, dados, programas, redes e tecnologias digitais.',
+'Geral':'Observe os conceitos principais, procure exemplos e tente relacionar o conteúdo com situações reais.'
+};
+
+function comecarSimulado(){
+if(!configuracao.assunto)return;
+
+questoes=criarQuestoes();
+indice=0;
+acertos=0;
+erros=0;
+respostaMarcada=false;
+
+document.getElementById('resultado').classList.add('hidden');
+document.getElementById('areaSimulado').classList.remove('hidden');
+
+mostrarQuestao();
+}
+
+function criarQuestoes(){
+let c=configuracao;
+let lista=[];
+let assunto=c.assunto;
+let materia=c.materia;
+let conteudo=c.conteudo || assunto;
+
+let banco=bancos[materia] || bancos.Geral;
+
+let modelos=banco.map((modelo,i)=>({
+pergunta:modelo.pergunta(assunto,conteudo),
+alternativas:modelo.alternativas(assunto,conteudo),
+correta:modelo.correta,
+explicacao:modelo.explicacao(assunto)
+}));
+
+// Embaralha a ordem das questões.
+modelos.sort(()=>Math.random()-.5);
+
+// Completa até 10 questões com perguntas de revisão.
+let revisao=[
 {
-  "titulo": "Título da aula",
-  "introducao": "Introdução ao assunto",
-  "explicacao": "Explicação completa e didática",
-  "exemplos": [
-    {
-      "titulo": "Exemplo",
-      "descricao": "Explicação detalhada"
-    }
-  ],
-  "resumo": "Resumo da aula",
-  "pergunta_final": "Pergunta para verificar o entendimento"
-}
-`;
-
-        const input = `
-MATÉRIA: ${materia}
-ASSUNTO: ${assunto}
-SÉRIE: ${serie}
-DIFICULDADE: ${dificuldade}
-
-CONTEÚDO DA PROVA:
-${conteudo || "Utilize seus conhecimentos sobre o assunto."}
-
-Prepare uma aula personalizada.
-`;
-
-        const resposta = await consultarIA(
-            instructions,
-            input
-        );
-
-        res.json(converterJSON(resposta));
-
-    } catch (error) {
-
-        console.error("Erro na aula:", error);
-
-        res.status(500).json({
-            erro: error.message || "Não foi possível criar a aula."
-        });
-
-    }
-
-});
-
-
-// ROTA DE SIMULADO
-
-app.post("/api/simulado", async (req, res) => {
-
-    try {
-
-        const materia = validarTexto(req.body.materia, "matéria", 100);
-        const assunto = validarTexto(req.body.assunto, "assunto", 200);
-        const serie = validarTexto(req.body.serie, "série", 100);
-
-        const dificuldade = req.body.dificuldade || "Médio";
-
-        const quantidade = Math.min(
-            Math.max(Number(req.body.quantidade) || 10, 5),
-            20
-        );
-
-        const conteudo = String(
-            req.body.conteudo || ""
-        ).slice(0, 12000);
-
-        const instructions = `
-Você é um especialista em criação de avaliações escolares.
-
-Crie questões de prova de alta qualidade.
-
-REGRAS OBRIGATÓRIAS:
-
-1. Crie exatamente a quantidade solicitada.
-2. Todas as perguntas devem ser diferentes.
-3. Não repita enunciados.
-4. Não repita a mesma pergunta com palavras diferentes.
-5. Todas as questões devem estar relacionadas ao assunto.
-6. Crie quatro alternativas por questão.
-7. Somente uma alternativa pode estar correta.
-8. Alterne a posição da resposta correta.
-9. Evite alternativas repetidas.
-10. Crie perguntas práticas quando fizer sentido.
-11. Respeite o nível escolar.
-12. Não crie perguntas genéricas.
-13. Inclua uma explicação da resposta correta.
-14. Utilize português brasileiro.
-
-IMPORTANTE:
-
-Se for Matemática, crie contas reais e problemas.
-Se for História, pergunte sobre acontecimentos, causas e consequências.
-Se for Geografia, use conceitos, mapas e situações geográficas.
-Se for Ciências, pergunte sobre fenômenos e conceitos científicos.
-Se for Português, use interpretação, gramática e ortografia.
-
-Retorne SOMENTE JSON válido:
-
+pergunta:`Qual é a melhor maneira de estudar ${assunto}?`,
+alternativas:[
+'Memorizar sem compreender',
+'Compreender os conceitos e praticar',
+'Ignorar os exemplos',
+'Não revisar o conteúdo'
+],
+correta:1,
+explicacao:'Compreender os conceitos e praticar ajuda a fixar o aprendizado.'
+},
 {
-  "questoes": [
-    {
-      "pergunta": "Enunciado da questão",
-      "alternativas": [
-        "Alternativa A",
-        "Alternativa B",
-        "Alternativa C",
-        "Alternativa D"
-      ],
-      "correta": 0,
-      "explicacao": "Explicação detalhada"
-    }
-  ]
+pergunta:`Ao estudar ${assunto}, por que os exemplos são importantes?`,
+alternativas:[
+'Porque substituem todo o conteúdo',
+'Porque não precisam de interpretação',
+'Porque ajudam a compreender a aplicação do assunto',
+'Porque tornam a matéria desnecessária'
+],
+correta:2,
+explicacao:'Os exemplos mostram como os conceitos podem ser aplicados.'
+},
+{
+pergunta:`O que fazer quando uma questão sobre ${assunto} parece difícil?`,
+alternativas:[
+'Ler com atenção e analisar as informações',
+'Marcar qualquer alternativa',
+'Desistir imediatamente',
+'Ignorar o enunciado'
+],
+correta:0,
+explicacao:'Analisar o enunciado ajuda a identificar o que a questão está pedindo.'
+}
+];
+
+while(modelos.length<10){
+modelos.push(revisao[modelos.length%revisao.length]);
 }
 
-O campo correta indica a posição da resposta certa:
-0 = primeira alternativa.
-1 = segunda alternativa.
-2 = terceira alternativa.
-3 = quarta alternativa.
+return modelos.slice(0,10);
+}
+
+const bancos={
+
+'Matemática':[
+{
+pergunta:(a)=>`Qual operação matemática é utilizada para calcular ${a} quando precisamos juntar quantidades?`,
+alternativas:()=>['Adição','Subtração','Divisão','Nenhuma operação'],
+correta:0,
+explicacao:()=> 'A adição é utilizada para juntar ou acrescentar quantidades.'
+},
+{
+pergunta:(a)=>`Se temos 24 unidades relacionadas ao assunto ${a} e dividimos igualmente entre 4 pessoas, quantas cada uma recebe?`,
+alternativas:()=>['4','6','8','12'],
+correta:1,
+explicacao:()=> '24 dividido por 4 é igual a 6.'
+},
+{
+pergunta:(a)=>`Qual é o resultado de 8 × 7 em um exercício de ${a}?`,
+alternativas:()=>['48','54','56','64'],
+correta:2,
+explicacao:()=> '8 multiplicado por 7 é igual a 56.'
+},
+{
+pergunta:()=>`Quanto é 150 - 65?`,
+alternativas:()=>['75','85','95','105'],
+correta:1,
+explicacao:()=> '150 menos 65 é igual a 85.'
+},
+{
+pergunta:()=>`Qual fração representa metade de uma quantidade?`,
+alternativas:()=>['1/2','1/3','1/4','3/4'],
+correta:0,
+explicacao:()=> 'A fração 1/2 representa uma de duas partes iguais.'
+},
+{
+pergunta:()=>`Quanto é 25% de 200?`,
+alternativas:()=>['25','40','50','75'],
+correta:2,
+explicacao:()=> '25% corresponde a um quarto. Um quarto de 200 é 50.'
+},
+{
+pergunta:()=>`Qual é o perímetro de um quadrado com lado de 5 cm?`,
+alternativas:()=>['10 cm','15 cm','20 cm','25 cm'],
+correta:2,
+explicacao:()=> 'O perímetro é a soma dos quatro lados: 5 + 5 + 5 + 5 = 20 cm.'
+},
+{
+pergunta:()=>`Qual número é o resultado de 9²?`,
+alternativas:()=>['18','27','72','81'],
+correta:3,
+explicacao:()=> '9² significa 9 multiplicado por 9, que resulta em 81.'
+},
+{
+pergunta:()=>`Qual é o valor de x na equação x + 12 = 20?`,
+alternativas:()=>['6','8','10','12'],
+correta:1,
+explicacao:()=> 'Subtraindo 12 dos dois lados, encontramos x = 8.'
+},
+{
+pergunta:()=>`Qual é a média aritmética de 6, 8 e 10?`,
+alternativas:()=>['6','7','8','9'],
+correta:2,
+explicacao:()=> '(6 + 8 + 10) dividido por 3 é igual a 8.'
+}
+],
+
+'Ciências':[
+{
+pergunta:()=>`Qual fonte de energia utiliza a luz do Sol?`,
+alternativas:()=>['Energia solar','Energia nuclear','Energia química','Energia sonora'],
+correta:0,
+explicacao:()=> 'A energia solar é obtida da radiação emitida pelo Sol.'
+},
+{
+pergunta:()=>`Qual transformação ocorre em uma lâmpada acesa?`,
+alternativas:()=>['Luz em som','Energia elétrica em luz e calor','Calor em alimento','Som em movimento'],
+correta:1,
+explicacao:()=> 'A lâmpada transforma energia elétrica principalmente em luz e também em calor.'
+},
+{
+pergunta:()=>`Qual órgão é responsável por bombear o sangue pelo corpo?`,
+alternativas:()=>['Pulmão','Estômago','Coração','Rim'],
+correta:2,
+explicacao:()=> 'O coração bombeia o sangue através do sistema circulatório.'
+},
+{
+pergunta:()=>`Qual é o processo pelo qual as plantas produzem seu alimento?`,
+alternativas:()=>['Respiração','Digestão','Evaporação','Fotossíntese'],
+correta:3,
+explicacao:()=> 'Na fotossíntese, as plantas utilizam luz, água e gás carbônico para produzir matéria orgânica.'
+},
+{
+pergunta:()=>`Qual estado físico da água possui forma e volume definidos?`,
+alternativas:()=>['Sólido','Líquido','Gasoso','Vapor'],
+correta:0,
+explicacao:()=> 'No estado sólido, a água, como o gelo, possui forma e volume definidos.'
+},
+{
+pergunta:()=>`Qual gás é essencial para a respiração humana?`,
+alternativas:()=>['Nitrogênio','Oxigênio','Hidrogênio','Hélio'],
+correta:1,
+explicacao:()=> 'O oxigênio é utilizado pelas células na respiração celular.'
+},
+{
+pergunta:()=>`Qual destes animais é um mamífero?`,
+alternativas:()=>['Sapo','Galinha','Golfinho','Tartaruga'],
+correta:2,
+explicacao:()=> 'O golfinho é um mamífero: respira por pulmões e amamenta seus filhotes.'
+},
+{
+pergunta:()=>`Qual é a principal função das raízes das plantas?`,
+alternativas:()=>['Produzir flores','Produzir frutos','Realizar polinização','Absorver água e sais minerais'],
+correta:3,
+explicacao:()=> 'As raízes absorvem água e sais minerais e também ajudam a fixar a planta.'
+},
+{
+pergunta:()=>`O que acontece com a água durante a evaporação?`,
+alternativas:()=>['Passa do líquido para o gasoso','Passa do sólido para o líquido','Vira gelo','Desaparece'],
+correta:0,
+explicacao:()=> 'Na evaporação, a água passa do estado líquido para o gasoso.'
+},
+{
+pergunta:()=>`Qual atitude ajuda a preservar o meio ambiente?`,
+alternativas:()=>['Desperdiçar água','Reciclar materiais','Jogar lixo nos rios','Desmatar florestas'],
+correta:1,
+explicacao:()=> 'A reciclagem reduz resíduos e ajuda a economizar recursos naturais.'
+}
+],
+
+'História':[
+{
+pergunta:()=>`O que os historiadores utilizam para estudar o passado?`,
+alternativas:()=>['Somente opiniões','Apenas filmes','Fontes históricas','Somente previsões'],
+correta:2,
+explicacao:()=> 'Documentos, objetos, imagens e relatos são exemplos de fontes históricas.'
+},
+{
+pergunta:()=>`Qual acontecimento marcou a chegada dos portugueses ao território que hoje é o Brasil, em 1500?`,
+alternativas:()=>['Independência','Proclamação da República','Abolição da escravidão','Chegada da expedição de Pedro Álvares Cabral'],
+correta:3,
+explicacao:()=> 'A expedição portuguesa chegou ao território em abril de 1500.'
+},
+{
+pergunta:()=>`Em que ano ocorreu a Independência do Brasil?`,
+alternativas:()=>['1822','1889','1500','1808'],
+correta:0,
+explicacao:()=> 'A Independência do Brasil foi proclamada em 7 de setembro de 1822.'
+},
+{
+pergunta:()=>`Qual foi uma característica da sociedade feudal europeia?`,
+alternativas:()=>['Industrialização avançada','Relações entre senhores e servos','Democracia universal','Ausência de agricultura'],
+correta:1,
+explicacao:()=> 'A sociedade feudal era marcada por relações de dependência entre senhores e servos.'
+},
+{
+pergunta:()=>`A Proclamação da República no Brasil ocorreu em qual ano?`,
+alternativas:()=>['1822','1888','1889','1930'],
+correta:2,
+explicacao:()=> 'A República foi proclamada em 15 de novembro de 1889.'
+},
+{
+pergunta:()=>`Qual documento aboliu oficialmente a escravidão no Brasil?`,
+alternativas:()=>['Constituição de 1824','Tratado de Tordesilhas','Lei do Ventre Livre','Lei Áurea'],
+correta:3,
+explicacao:()=> 'A Lei Áurea foi assinada em 13 de maio de 1888.'
+},
+{
+pergunta:()=>`Qual civilização antiga construiu as pirâmides de Gizé?`,
+alternativas:()=>['Egípcia','Romana','Grega','Persa'],
+correta:0,
+explicacao:()=> 'As pirâmides de Gizé foram construídas no Egito Antigo.'
+},
+{
+pergunta:()=>`A Revolução Industrial começou em qual país?`,
+alternativas:()=>['França','Inglaterra','Brasil','Portugal'],
+correta:1,
+explicacao:()=> 'A Revolução Industrial começou na Inglaterra, no século XVIII.'
+},
+{
+pergunta:()=>`Qual foi uma consequência da expansão marítima europeia?`,
+alternativas:()=>['Fim imediato das guerras','Fim do comércio','Ampliação das rotas comerciais e contatos entre continentes','Desaparecimento das cidades'],
+correta:2,
+explicacao:()=> 'A expansão marítima ampliou as rotas comerciais e o contato entre diferentes regiões.'
+},
+{
+pergunta:()=>`Qual período histórico veio depois da Idade Média na divisão tradicional da História europeia?`,
+alternativas:()=>['Pré-História','Idade Antiga','Idade Média','Idade Moderna'],
+correta:3,
+explicacao:()=> 'Na divisão tradicional, a Idade Moderna sucede a Idade Média.'
+}
+],
+
+'Geografia':[
+{
+pergunta:()=>`Qual é o maior continente do planeta em área?`,
+alternativas:()=>['Ásia','Europa','Oceania','Antártida'],
+correta:0,
+explicacao:()=> 'A Ásia é o maior continente em extensão territorial.'
+},
+{
+pergunta:()=>`Qual é a capital do Brasil?`,
+alternativas:()=>['São Paulo','Brasília','Rio de Janeiro','Salvador'],
+correta:1,
+explicacao:()=> 'Brasília é a capital federal do Brasil.'
+},
+{
+pergunta:()=>`Qual linha imaginária divide a Terra em hemisférios Norte e Sul?`,
+alternativas:()=>['Trópico de Câncer','Meridiano de Greenwich','Linha do Equador','Círculo Polar Ártico'],
+correta:2,
+explicacao:()=> 'A Linha do Equador divide a Terra em hemisférios Norte e Sul.'
+},
+{
+pergunta:()=>`Qual é o maior oceano do planeta?`,
+alternativas:()=>['Atlântico','Índico','Ártico','Pacífico'],
+correta:3,
+explicacao:()=> 'O Oceano Pacífico é o maior oceano da Terra.'
+},
+{
+pergunta:()=>`Qual região brasileira possui a maior área territorial?`,
+alternativas:()=>['Norte','Sul','Sudeste','Centro-Oeste'],
+correta:0,
+explicacao:()=> 'A Região Norte é a maior região brasileira em área.'
+},
+{
+pergunta:()=>`Qual bioma ocupa grande parte da região Norte do Brasil?`,
+alternativas:()=>['Caatinga','Amazônia','Pampa','Mata de Araucárias'],
+correta:1,
+explicacao:()=> 'A Floresta Amazônica ocupa grande parte da Região Norte.'
+},
+{
+pergunta:()=>`O que é urbanização?`,
+alternativas:()=>['Diminuição das cidades','Formação de oceanos','Crescimento da população urbana','Redução das estradas'],
+correta:2,
+explicacao:()=> 'Urbanização é o processo de crescimento da população que vive nas cidades.'
+},
+{
+pergunta:()=>`Qual instrumento é utilizado para identificar direções?`,
+alternativas:()=>['Termômetro','Microscópio','Barômetro','Bússola'],
+correta:3,
+explicacao:()=> 'A bússola utiliza uma agulha magnetizada para indicar direções.'
+},
+{
+pergunta:()=>`Qual movimento da Terra está relacionado à sucessão dos dias e das noites?`,
+alternativas:()=>['Rotação','Translação','Precessão','Nutação'],
+correta:0,
+explicacao:()=> 'A rotação é o movimento da Terra em torno de seu próprio eixo.'
+},
+{
+pergunta:()=>`Qual é o nome do conjunto de linhas imaginárias usado para localizar pontos na Terra?`,
+alternativas:()=>['Relevo','Coordenadas geográficas','Vegetação','Clima'],
+correta:1,
+explicacao:()=> 'As coordenadas geográficas utilizam latitude e longitude.'
+}
+],
+
+'Português':[
+{
+pergunta:()=>`Na frase "O menino correu rapidamente", qual palavra é um verbo?`,
+alternativas:()=>['Menino','Rapidamente','Correu','O'],
+correta:2,
+explicacao:()=> 'Correu é o verbo, pois indica uma ação.'
+},
+{
+pergunta:()=>`Qual é o plural de "animal"?`,
+alternativas:()=>['Animales','Animaleses','Animal','Animais'],
+correta:3,
+explicacao:()=> 'O plural correto de animal é animais.'
+},
+{
+pergunta:()=>`Qual palavra é um substantivo próprio?`,
+alternativas:()=>['Brasil','Cidade','Menino','Escola'],
+correta:0,
+explicacao:()=> 'Brasil é nome próprio de um país.'
+},
+{
+pergunta:()=>`Qual é o antônimo de "alegre"?`,
+alternativas:()=>['Feliz','Triste','Contente','Animado'],
+correta:1,
+explicacao:()=> 'Triste é uma palavra de sentido contrário a alegre.'
+},
+{
+pergunta:()=>`Qual sinal é usado normalmente no final de uma pergunta?`,
+alternativas:()=>['Ponto final','Vírgula','Ponto de interrogação','Dois-pontos'],
+correta:2,
+explicacao:()=> 'O ponto de interrogação indica uma pergunta.'
+},
+{
+pergunta:()=>`Na frase "Maria comprou um livro", qual é o sujeito?`,
+alternativas:()=>['Comprou','Um livro','Livro','Maria'],
+correta:3,
+explicacao:()=> 'Maria é o sujeito, pois pratica a ação de comprar.'
+},
+{
+pergunta:()=>`Qual palavra está escrita corretamente?`,
+alternativas:()=>['Exceção','Excessão','Esceção','Eceção'],
+correta:0,
+explicacao:()=> 'A grafia correta é exceção.'
+},
+{
+pergunta:()=>`Qual é o diminutivo de "casa"?`,
+alternativas:()=>['Casão','Casinha','Casarão','Casal'],
+correta:1,
+explicacao:()=> 'Casinha é uma forma diminutiva de casa.'
+},
+{
+pergunta:()=>`Qual classe gramatical caracteriza um substantivo?`,
+alternativas:()=>['Verbo','Artigo','Adjetivo','Preposição'],
+correta:2,
+explicacao:()=> 'O adjetivo caracteriza ou atribui uma qualidade ao substantivo.'
+},
+{
+pergunta:()=>`Qual é o tempo verbal da frase "Eu estudarei amanhã"?`,
+alternativas:()=>['Presente','Pretérito','Imperativo','Futuro'],
+correta:3,
+explicacao:()=> 'Estudarei indica uma ação que ocorrerá no futuro.'
+}
+],
+
+'Inglês':[
+{
+pergunta:()=>`Qual é a tradução de "Apple"?`,
+alternativas:()=>['Maçã','Casa','Carro','Livro'],
+correta:0,
+explicacao:()=> 'Apple significa maçã.'
+},
+{
+pergunta:()=>`Como se diz "Bom dia" em inglês?`,
+alternativas:()=>['Good night','Good morning','Good evening','Goodbye'],
+correta:1,
+explicacao:()=> 'Good morning significa bom dia.'
+},
+{
+pergunta:()=>`Qual é o plural de "Child"?`,
+alternativas:()=>['Childs','Childes','Children','Childrens'],
+correta:2,
+explicacao:()=> 'O plural irregular de child é children.'
+},
+{
+pergunta:()=>`Qual é a tradução de "Water"?`,
+alternativas:()=>['Fogo','Terra','Ar','Água'],
+correta:3,
+explicacao:()=> 'Water significa água.'
+},
+{
+pergunta:()=>`Qual pronome significa "Eles" ou "Elas"?`,
+alternativas:()=>['They','He','She','It'],
+correta:0,
+explicacao:()=> 'They é utilizado para eles ou elas.'
+},
+{
+pergunta:()=>`Qual é o passado de "Go"?`,
+alternativas:()=>['Goed','Went','Gone','Going'],
+correta:1,
+explicacao:()=> 'Went é a forma do passado simples de go.'
+},
+{
+pergunta:()=>`O que significa "Beautiful"?`,
+alternativas:()=>['Feio','Pequeno','Bonito','Rápido'],
+correta:2,
+explicacao:()=> 'Beautiful significa bonito ou bonita.'
+},
+{
+pergunta:()=>`Qual palavra significa "Professor" em inglês?`,
+alternativas:()=>['Student','Doctor','Driver','Teacher'],
+correta:3,
+explicacao:()=> 'Teacher significa professor ou professora.'
+},
+{
+pergunta:()=>`Como se diz "Obrigado" em inglês?`,
+alternativas:()=>['Thank you','Please','Sorry','Hello'],
+correta:0,
+explicacao:()=> 'Thank you significa obrigado ou obrigada.'
+},
+{
+pergunta:()=>`Qual é o significado de "House"?`,
+alternativas:()=>['Escola','Casa','Árvore','Rua'],
+correta:1,
+explicacao:()=> 'House significa casa.'
+}
+],
+
+'Geral':[
+{
+pergunta:(a)=>`Qual alternativa representa uma forma adequada de estudar ${a}?`,
+alternativas:()=>['Ignorar o assunto','Estudar sem atenção','Ler, compreender e praticar','Não revisar'],
+correta:2,
+explicacao:()=> 'A aprendizagem melhora com compreensão, prática e revisão.'
+},
+{
+pergunta:(a)=>`Por que é importante compreender os conceitos de ${a}?`,
+alternativas:()=>['Para evitar estudar','Para decorar sem pensar','Para ignorar problemas','Para aplicar o conhecimento em situações diferentes'],
+correta:3,
+explicacao:()=> 'Compreender permite utilizar o conhecimento em diferentes situações.'
+},
+{
+pergunta:(a)=>`Qual atitude ajuda a resolver uma questão sobre ${a}?`,
+alternativas:()=>['Analisar o enunciado','Marcar sem ler','Ignorar os dados','Desistir'],
+correta:0,
+explicacao:()=> 'Analisar o enunciado ajuda a entender o problema.'
+}
+]
+
+};
+
+function mostrarQuestao(){
+respostaMarcada=false;
+let q=questoes[indice];
+
+document.getElementById('contador').textContent=
+`Questão ${indice+1} de ${questoes.length}`;
+
+document.getElementById('barra').style.width=
+((indice)/questoes.length*100)+'%';
+
+document.getElementById('questao').innerHTML=
+`<div class="question">${escapar(q.pergunta)}</div>`;
+
+let html='';
+
+q.alternativas.forEach((alt,i)=>{
+html+=`<button class="option" onclick="responder(${i})">
+${String.fromCharCode(65+i)}) ${escapar(alt)}
+</button>`;
+});
+
+document.getElementById('alternativas').innerHTML=html;
+document.getElementById('feedback').innerHTML='';
+document.getElementById('proxima').classList.add('hidden');
+}
+
+function responder(escolha){
+if(respostaMarcada)return;
+respostaMarcada=true;
+
+let q=questoes[indice];
+let botoes=document.querySelectorAll('.option');
+
+botoes.forEach((b,i)=>{
+b.disabled=true;
+if(i===q.correta)b.classList.add('correct');
+if(i===escolha && escolha!==q.correta)b.classList.add('wrong');
+});
+
+if(escolha===q.correta){
+acertos++;
+document.getElementById('feedback').innerHTML=
+`<div class="feedback" style="border-left:4px solid var(--green)">
+✅ <b>Resposta correta!</b><br>${escapar(q.explicacao)}
+</div>`;
+}else{
+erros++;
+document.getElementById('feedback').innerHTML=
+`<div class="feedback" style="border-left:4px solid var(--red)">
+❌ <b>Resposta incorreta.</b><br>
+Resposta certa: ${String.fromCharCode(65+q.correta)} — ${escapar(q.alternativas[q.correta])}<br>
+${escapar(q.explicacao)}
+</div>`;
+}
+
+document.getElementById('proxima').classList.remove('hidden');
+}
+
+function proximaQuestao(){
+indice++;
+if(indice<questoes.length){
+mostrarQuestao();
+}else{
+finalizar();
+}
+}
+
+function finalizar(){
+totalSimulados++;
+document.getElementById('areaSimulado').classList.add('hidden');
+document.getElementById('resultado').classList.remove('hidden');
+
+let porcentagem=Math.round(acertos/questoes.length*100);
+
+let mensagem=porcentagem>=90?'Excelente! Você dominou muito bem o simulado!':
+porcentagem>=70?'Muito bom! Continue estudando!':
+porcentagem>=50?'Bom esforço! Revise os erros e tente novamente.':
+'Não desanime! Revise a aula e pratique mais.';
+
+document.getElementById('resultadoTexto').innerHTML=`
+<div class="result">
+<h2 style="font-size:35px;text-align:center">${porcentagem}%</h2>
+<p style="text-align:center">${mensagem}</p>
+<hr style="margin:15px 0;border-color:#38516b">
+<p>✅ Acertos: ${acertos}</p>
+<p>❌ Erros: ${erros}</p>
+<p>📝 Questões: ${questoes.length}</p>
+</div>
 `;
 
-        const input = `
-MATÉRIA: ${materia}
-ASSUNTO: ${assunto}
-SÉRIE: ${serie}
-DIFICULDADE: ${dificuldade}
-QUANTIDADE: ${quantidade}
+document.getElementById('barra').style.width='100%';
+atualizarEstatisticas();
+}
 
-CONTEÚDO:
-${conteudo || "Use seus conhecimentos sobre o assunto."}
+function atualizarEstatisticas(){
+let realizados=Number(localStorage.getItem('simulados')||0);
+let certos=Number(localStorage.getItem('acertos')||0);
+let errados=Number(localStorage.getItem('erros')||0);
 
-Crie um simulado inédito.
-`;
+realizados+=1;
+certos+=acertos;
+errados+=erros;
 
-        const resposta = await consultarIA(
-            instructions,
-            input
-        );
+localStorage.setItem('simulados',realizados);
+localStorage.setItem('acertos',certos);
+localStorage.setItem('erros',errados);
 
-        const dados = converterJSON(resposta);
+document.getElementById('estatisticas').innerHTML=
+`Simulados realizados: ${realizados}<br>
+Acertos acumulados: ${certos}<br>
+Erros acumulados: ${errados}`;
+}
 
-        if (
-            !Array.isArray(dados.questoes) ||
-            dados.questoes.length !== quantidade
-        ) {
-            throw new Error("A IA não gerou a quantidade correta de questões.");
-        }
+function carregarEstatisticas(){
+let realizados=localStorage.getItem('simulados')||0;
+let certos=localStorage.getItem('acertos')||0;
+let errados=localStorage.getItem('erros')||0;
 
-        for (const q of dados.questoes) {
+document.getElementById('estatisticas').innerHTML=
+`Simulados realizados: ${realizados}<br>
+Acertos acumulados: ${certos}<br>
+Erros acumulados: ${errados}`;
+}
 
-            if (
-                typeof q.pergunta !== "string" ||
-                !Array.isArray(q.alternativas) ||
-                q.alternativas.length !== 4 ||
-                !Number.isInteger(q.correta) ||
-                q.correta < 0 ||
-                q.correta > 3 ||
-                typeof q.explicacao !== "string"
-            ) {
-                throw new Error("Uma das questões foi gerada incorretamente.");
-            }
+function enviar(){
+let campo=document.getElementById('mensagem');
+let texto=campo.value.trim();
+if(!texto)return;
 
-            const alternativas = q.alternativas.map(
-                item => String(item).trim().toLowerCase()
-            );
+adicionarMensagem(texto,'user');
+campo.value='';
 
-            if (new Set(alternativas).size !== 4) {
-                throw new Error("A IA gerou alternativas repetidas.");
-            }
-        }
+let resposta=respondedor(texto);
 
-        res.json(dados);
+setTimeout(()=>adicionarMensagem(resposta,'bot'),300);
+}
 
-    } catch (error) {
+function adicionarMensagem(texto,tipo){
+let caixa=document.getElementById('mensagens');
+let div=document.createElement('div');
+div.className='message '+tipo;
+div.textContent=texto;
+caixa.appendChild(div);
+caixa.scrollTop=caixa.scrollHeight;
+}
 
-        console.error("Erro no simulado:", error);
+function respondedor(texto){
+let t=texto.toLowerCase();
+let assunto=configuracao.assunto||'seu assunto';
 
-        res.status(500).json({
-            erro: error.message || "Erro ao gerar o simulado."
-        });
+if(t.includes('olá')||t.includes('ola')||t.includes('oi')){
+return 'Olá! Vamos estudar juntos. Qual é sua dúvida?';
+}
 
-    }
+if(t.includes('ajuda')){
+return 'Claro! Escolha uma matéria na página inicial, informe o assunto e comece sua aula.';
+}
 
-});
+if(t.includes('simulado')){
+return 'Para fazer um simulado, escolha sua matéria e seu assunto na página inicial e clique em COMEÇAR A AULA.';
+}
 
+if(t.includes('quem é você')||t.includes('quem e voce')){
+return 'Sou o assistente offline do Estudante Inteligente. Posso ajudar com orientações básicas de estudo.';
+}
 
-// CHAT COM PROFESSOR
+if(t.includes('matemática')||t.includes('matematica')||t.includes('conta')){
+return 'Na Matemática, procure identificar os números, os dados e a operação necessária. Se você escrever uma conta específica, posso tentar resolvê-la.';
+}
 
-app.post("/api/chat", async (req, res) => {
+if(t.includes('divisão')||t.includes('divisao')){
+return 'Dividir é repartir uma quantidade em partes iguais. Exemplo: 20 ÷ 4 = 5. Cada parte recebe 5.';
+}
 
-    try {
+if(t.includes('multiplicação')||t.includes('multiplicacao')){
+return 'Multiplicação é uma forma de somar parcelas iguais. Exemplo: 4 × 3 = 12.';
+}
 
-        const mensagem = validarTexto(
-            req.body.mensagem,
-            "mensagem",
-            4000
-        );
+if(t.includes('energia')){
+return 'Energia é a capacidade de produzir transformações ou realizar trabalho. Exemplos: energia elétrica, térmica, química, solar e mecânica.';
+}
 
-        const materia = String(req.body.materia || "Livre").slice(0, 100);
-        const assunto = String(req.body.assunto || "Livre").slice(0, 200);
-        const serie = String(req.body.serie || "Não informada").slice(0, 100);
+if(t.includes('fotossíntese')||t.includes('fotossintese')){
+return 'Fotossíntese é o processo pelo qual plantas utilizam luz solar, água e gás carbônico para produzir matéria orgânica, liberando oxigênio.';
+}
 
-        const historico = Array.isArray(req.body.historico)
-            ? req.body.historico.slice(-10)
-            : [];
+if(t.includes('obrigado')||t.includes('obrigada')){
+return 'Por nada! Continue estudando. Você consegue!';
+}
 
-        const instructions = `
-Você é o Professor Inteligente.
+return `Entendi sua pergunta sobre "${texto}". Estou funcionando offline e ainda não consigo interpretar livremente todos os assuntos. Consulte a aula de ${assunto} ou escreva uma pergunta mais específica.`;
+}
 
-Você é um professor particular que ensina todas as matérias.
+carregarEstatisticas();
 
-MATÉRIA ATUAL: ${materia}
-ASSUNTO: ${assunto}
-SÉRIE: ${serie}
+</script>
 
-SUAS FUNÇÕES:
-
-- Ensinar qualquer matéria.
-- Explicar assuntos difíceis.
-- Resolver cálculos passo a passo.
-- Dar exemplos.
-- Criar exercícios.
-- Corrigir respostas.
-- Ajudar na preparação para provas.
-- Responder dúvidas.
-- Adaptar as explicações à idade do aluno.
-
-REGRAS:
-
-Seja paciente.
-Não invente informações.
-Não repita respostas desnecessariamente.
-Explique de forma clara.
-Use português brasileiro.
-`;
-
-        const mensagens = historico
-            .filter(item =>
-                ["user", "assistant"].includes(item.role) &&
-                typeof item.content === "string"
-            )
-            .map(item => ({
-                role: item.role,
-                content: item.content.slice(0, 4000)
-            }));
-
-        mensagens.push({
-            role: "user",
-            content: mensagem
-        });
-
-        const resposta = await consultarIA(
-            instructions,
-            mensagens
-        );
-
-        res.json({
-            resposta
-        });
-
-    } catch (error) {
-
-        console.error("Erro no chat:", error);
-
-        res.status(500).json({
-            erro: error.message || "Erro ao conversar com o professor."
-        });
-
-    }
-
-});
-
-
-// VERIFICAR SE O SERVIDOR ESTÁ FUNCIONANDO
-
-app.get("/api/status", (req, res) => {
-
-    res.json({
-        funcionando: true,
-        projeto: "Estudante Inteligente",
-        versao: "2.0"
-    });
-
-});
-
-
-// INICIAR SERVIDOR
-
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-
-    console.log("--------------------------------");
-    console.log("ESTUDANTE INTELIGENTE");
-    console.log("Servidor iniciado!");
-    console.log(`http://localhost:${PORT}`);
-    console.log("--------------------------------");
-
-});
+</body>
+    </html>
