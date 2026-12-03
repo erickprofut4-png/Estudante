@@ -1,1083 +1,408 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Estudante Inteligente</title>
+require("dotenv").config();
 
-<style>
-* {
-    box-sizing: border-box;
-}
+const express = require("express");
+const OpenAI = require("openai");
+const path = require("path");
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #07131d;
-    color: white;
-}
+const app = express();
 
-header {
-    background: #092536;
-    padding: 25px 15px;
-    text-align: center;
-    border-bottom: 3px solid #00d9e8;
-}
+app.use(express.json({ limit: "1mb" }));
 
-header h1 {
-    color: #00e5f0;
-    margin: 0 0 10px;
-}
+app.use(express.static(
+    path.join(__dirname, "public")
+));
 
-header p {
-    margin: 0;
-    font-size: 13px;
-    letter-spacing: 1px;
-}
+const client = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY
+});
 
-.container {
-    max-width: 850px;
-    margin: 25px auto;
-    padding: 15px;
-}
+const MODEL = process.env.OPENAI_MODEL || "gpt-6.2-sol";
 
-.card {
-    background: #102635;
-    border: 1px solid #17475a;
-    border-radius: 15px;
-    padding: 22px;
-    margin-bottom: 20px;
-}
 
-h2 {
-    color: #00e5f0;
-    margin-top: 0;
-}
+// FUNÇÃO DE CONEXÃO COM A IA
 
-h3 {
-    color: #62eaf2;
-    margin-top: 25px;
-}
+async function consultarIA(instructions, input) {
 
-label {
-    display: block;
-    margin-top: 15px;
-    margin-bottom: 7px;
-    font-weight: bold;
-}
+    const response = await client.responses.create({
+        model: MODEL,
+        instructions,
+        input
+    });
 
-input, select, textarea {
-    width: 100%;
-    padding: 13px;
-    border-radius: 8px;
-    border: 1px solid #287086;
-    background: #071923;
-    color: white;
-    font-size: 16px;
-}
-
-textarea {
-    min-height: 100px;
-    resize: vertical;
-}
-
-button {
-    cursor: pointer;
-    border: none;
-    border-radius: 9px;
-    padding: 13px 18px;
-    font-size: 16px;
-    font-weight: bold;
-    transition: 0.2s;
-}
-
-button:hover {
-    transform: scale(1.02);
-}
-
-.start-btn {
-    width: 100%;
-    margin-top: 20px;
-    background: #00d9e8;
-    color: #06151e;
-}
-
-.option {
-    display: block;
-    width: 100%;
-    margin: 10px 0;
-    text-align: left;
-    background: #173b4e;
-    color: white;
-    border: 1px solid #287086;
-}
-
-.option:hover {
-    background: #20566d;
-}
-
-.option.correct {
-    background: #167a4b;
-}
-
-.option.wrong {
-    background: #a52b39;
-}
-
-#studyArea,
-#lessonArea,
-#resultArea {
-    display: none;
-}
-
-.question {
-    font-size: 22px;
-    line-height: 1.5;
-    margin: 25px 0;
-}
-
-.info {
-    color: #9bc8d5;
-    font-size: 14px;
-}
-
-.progress {
-    height: 10px;
-    background: #071923;
-    border-radius: 20px;
-    overflow: hidden;
-    margin: 15px 0;
-}
-
-.progress-bar {
-    height: 100%;
-    width: 0%;
-    background: #00d9e8;
-    transition: 0.3s;
-}
-
-.feedback {
-    margin-top: 15px;
-    font-weight: bold;
-    min-height: 25px;
-}
-
-.next-btn {
-    display: none;
-    width: 100%;
-    margin-top: 15px;
-    background: #00d9e8;
-    color: #06151e;
-}
-
-.restart-btn {
-    background: #00d9e8;
-    color: #06151e;
-    margin-top: 15px;
-}
-
-.lesson-example {
-    background: #071923;
-    border-left: 4px solid #00d9e8;
-    border-radius: 8px;
-    padding: 15px;
-    margin: 15px 0;
-    line-height: 1.7;
-}
-
-.math-result {
-    color: #00e5f0;
-    font-size: 25px;
-    font-weight: bold;
-    text-align: center;
-    margin: 15px 0;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #7ba6b5;
-    font-size: 12px;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-    <h1>ESTUDANTE INTELIGENTE</h1>
-    <p>CRIADO POR ERICK MATHEUS SILVA PAIXÃO</p>
-</header>
-
-<div class="container">
-
-    <!-- CONFIGURAÇÕES -->
-
-    <section class="card" id="configArea">
-
-        <h2>Prepare seus estudos</h2>
-
-        <label for="year">Escolha seu nível escolar:</label>
-
-        <select id="year">
-            <option>1º ano do Ensino Fundamental</option>
-            <option>2º ano do Ensino Fundamental</option>
-            <option>3º ano do Ensino Fundamental</option>
-            <option>4º ano do Ensino Fundamental</option>
-            <option>5º ano do Ensino Fundamental</option>
-            <option>6º ano do Ensino Fundamental</option>
-            <option>7º ano do Ensino Fundamental</option>
-            <option>8º ano do Ensino Fundamental</option>
-            <option>9º ano do Ensino Fundamental</option>
-            <option>1º ano do Ensino Médio</option>
-            <option>2º ano do Ensino Médio</option>
-            <option>3º ano do Ensino Médio</option>
-            <option>Ensino Técnico</option>
-            <option>Faculdade - 1º período</option>
-            <option>Faculdade - 2º período</option>
-            <option>Faculdade - 3º período</option>
-            <option>Faculdade - 4º período</option>
-            <option>Faculdade - 5º período</option>
-            <option>Faculdade - 6º período</option>
-            <option>Faculdade - 7º período</option>
-            <option>Faculdade - 8º período</option>
-            <option>Faculdade - 9º período</option>
-            <option>Faculdade - 10º período</option>
-            <option>Pós-graduação</option>
-            <option>Mestrado</option>
-            <option>Doutorado</option>
-        </select>
-
-        <label for="level">Escolha a dificuldade:</label>
-
-        <select id="level">
-            <option>Amador</option>
-            <option>Fácil</option>
-            <option>Médio</option>
-            <option>Difícil</option>
-            <option>Impossível</option>
-        </select>
-
-        <label for="subject">Qual é a matéria?</label>
-
-        <input
-            id="subject"
-            type="text"
-            placeholder="Ex.: Matemática"
-        >
-
-        <label for="topic">Qual é o assunto específico?</label>
-
-        <input
-            id="topic"
-            type="text"
-            placeholder="Ex.: Divisão"
-        >
-
-        <label for="amount">Quantas perguntas deseja responder?</label>
-
-        <select id="amount">
-            <option value="5">5 perguntas</option>
-            <option value="10" selected>10 perguntas</option>
-            <option value="15">15 perguntas</option>
-            <option value="20">20 perguntas</option>
-        </select>
-
-        <label for="content">
-            Cole aqui o conteúdo que vai cair na prova (opcional):
-        </label>
-
-        <textarea
-            id="content"
-            placeholder="Cole seu resumo, texto ou conteúdo da matéria..."
-        ></textarea>
-
-        <button class="start-btn" onclick="startStudy()">
-            COMEÇAR A ESTUDAR
-        </button>
-
-    </section>
-
-
-    <!-- AULA DE DIVISÃO -->
-
-    <section class="card" id="lessonArea">
-
-        <h2>📚 Aprendendo a dividir</h2>
-
-        <p>
-            Antes de começar as questões, vamos aprender como funciona
-            a divisão.
-        </p>
-
-        <h3>1. O que é divisão?</h3>
-
-        <p>
-            Dividir é repartir uma quantidade em partes iguais.
-        </p>
-
-        <div class="lesson-example">
-            Imagine que você tem 12 balas e quer dividir igualmente
-            entre 3 pessoas.
-
-            <div class="math-result">
-                12 ÷ 3 = 4
-            </div>
-
-            Cada pessoa receberá 4 balas.
-        </div>
-
-        <h3>2. Como fazer uma divisão?</h3>
-
-        <div class="lesson-example">
-
-            Vamos resolver:
-
-            <div class="math-result">
-                84 ÷ 4
-            </div>
-
-            <p><strong>Primeiro passo:</strong></p>
-
-            Pegamos o primeiro número, que é 8.
-
-            <p>
-                8 dividido por 4 é igual a 2.
-            </p>
-
-            <p><strong>Segundo passo:</strong></p>
-
-            Agora baixamos o número 4.
-
-            <p>
-                4 dividido por 4 é igual a 1.
-            </p>
-
-            <p><strong>Terceiro passo:</strong></p>
-
-            Juntamos os resultados: 2 e 1.
-
-            <div class="math-result">
-                84 ÷ 4 = 21
-            </div>
-
-        </div>
-
-        <h3>3. E quando sobra um número?</h3>
-
-        <div class="lesson-example">
-
-            Imagine que temos 10 balas para dividir entre 3 pessoas.
-
-            <div class="math-result">
-                10 ÷ 3 = 3 e sobra 1
-            </div>
-
-            Cada pessoa recebe 3 balas e sobra 1 bala.
-
-            Essa sobra é chamada de resto da divisão.
-
-        </div>
-
-        <h3>4. Como conferir se a divisão está certa?</h3>
-
-        <div class="lesson-example">
-
-            Multiplique o resultado pelo número que dividiu.
-
-            <p>
-                84 ÷ 4 = 21
-            </p>
-
-            <p>
-                Agora confira:
-            </p>
-
-            <div class="math-result">
-                21 × 4 = 84
-            </div>
-
-            Se chegar ao número inicial, a divisão está correta!
-
-        </div>
-
-        <button class="start-btn" onclick="beginQuestions()">
-            ENTENDI! COMEÇAR AS QUESTÕES
-        </button>
-
-    </section>
-
-
-    <!-- QUESTÕES -->
-
-    <section class="card" id="studyArea">
-
-        <h2 id="studyTitle">Estudo</h2>
-
-        <p class="info" id="studyInfo"></p>
-
-        <div class="progress">
-            <div class="progress-bar" id="progressBar"></div>
-        </div>
-
-        <p class="info" id="counter"></p>
-
-        <div class="question" id="questionText"></div>
-
-        <div id="options"></div>
-
-        <div class="feedback" id="feedback"></div>
-
-        <button
-            class="next-btn"
-            id="nextBtn"
-            onclick="nextQuestion()"
-        >
-            PRÓXIMA PERGUNTA
-        </button>
-
-    </section>
-
-
-    <!-- RESULTADO -->
-
-    <section class="card" id="resultArea">
-
-        <h2>Resultado final</h2>
-
-        <h1 id="finalScore"></h1>
-
-        <p id="finalMessage"></p>
-
-        <button class="restart-btn" onclick="restartStudy()">
-            ESTUDAR NOVAMENTE
-        </button>
-
-    </section>
-
-</div>
-
-<footer>
-    Estudante Inteligente — Plataforma de estudos
-</footer>
-
-
-<script>
-
-let questions = [];
-let index = 0;
-let score = 0;
-let answered = false;
-let config = {};
-
-const $ = id => document.getElementById(id);
-
-
-function shuffle(array) {
-    return array.sort(() => Math.random() - 0.5);
+    return response.output_text;
 }
 
 
-function normalize(text) {
-    return text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
-}
+// CONVERTER RESPOSTA EM JSON
 
+function converterJSON(texto) {
 
-function randomNumber(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
+    const limpo = texto
+        .replace(/```json/gi, "")
+        .replace(/```/g, "")
+        .trim();
 
+    const inicio = limpo.indexOf("{");
+    const fim = limpo.lastIndexOf("}");
 
-function uniqueOptions(correct, alternatives) {
-
-    const options = [String(correct)];
-
-    for (let value of shuffle(alternatives)) {
-
-        value = String(value);
-
-        if (!options.includes(value)) {
-            options.push(value);
-        }
-
-        if (options.length === 4) break;
+    if (inicio === -1 || fim === -1) {
+        throw new Error("Resposta inválida da inteligência artificial.");
     }
 
-    let extra = 1;
-
-    while (options.length < 4) {
-
-        const value = String(Number(correct) + extra);
-
-        if (!options.includes(value)) {
-            options.push(value);
-        }
-
-        extra++;
-    }
-
-    return shuffle(options);
+    return JSON.parse(
+        limpo.substring(inicio, fim + 1)
+    );
 }
 
 
-function getDifficultyRange() {
+// VALIDAR CAMPOS
 
-    switch (config.level) {
+function validarTexto(valor, nome, maximo = 12000) {
 
-        case "Amador":
-            return 10;
-
-        case "Fácil":
-            return 30;
-
-        case "Médio":
-            return 100;
-
-        case "Difícil":
-            return 500;
-
-        case "Impossível":
-            return 2000;
-
-        default:
-            return 50;
+    if (typeof valor !== "string" || !valor.trim()) {
+        throw new Error(`O campo ${nome} é obrigatório.`);
     }
+
+    if (valor.length > maximo) {
+        throw new Error(`O campo ${nome} é muito longo.`);
+    }
+
+    return valor.trim();
 }
 
 
-// CRIA PERGUNTAS MATEMÁTICAS
+// ROTA DE AULA
 
-function makeMathQuestion(operation) {
+app.post("/api/aula", async (req, res) => {
 
-    let a, b, answer, question, alternatives = [];
+    try {
 
-    const max = getDifficultyRange();
+        const materia = validarTexto(req.body.materia, "matéria", 100);
+        const assunto = validarTexto(req.body.assunto, "assunto", 200);
+        const serie = validarTexto(req.body.serie, "série", 100);
 
-    if (operation === "divisao") {
+        const dificuldade = req.body.dificuldade || "Médio";
+        const conteudo = String(req.body.conteudo || "").slice(0, 12000);
 
-        b = randomNumber(2, Math.max(5, Math.floor(max / 5)));
+        const instructions = `
+Você é o Professor Inteligente, um professor particular
+especializado em educação.
 
-        answer = randomNumber(2, Math.max(5, Math.floor(max / 2)));
+Sua missão é ensinar qualquer matéria, em qualquer nível escolar.
 
-        a = b * answer;
+REGRAS:
 
-        const variations = [
-            `Quanto é ${a.toLocaleString("pt-BR")} ÷ ${b}?`,
-            `Calcule: ${a.toLocaleString("pt-BR")} dividido por ${b}.`,
-            `Qual é o resultado de ${a.toLocaleString("pt-BR")} ÷ ${b}?`
-        ];
+1. Explique de maneira didática.
+2. Adapte a linguagem à série do aluno.
+3. Dê exemplos práticos.
+4. Divida assuntos difíceis em etapas.
+5. Não invente informações.
+6. Ensine antes de cobrar exercícios.
+7. Não faça uma explicação superficial.
+8. Use português brasileiro.
+9. Quando for Matemática, mostre cálculos passo a passo.
+10. Quando for História ou Ciências, explique os conceitos e acontecimentos.
 
-        question = variations[randomNumber(0, variations.length - 1)];
+Retorne somente JSON válido neste formato:
 
-        alternatives = [
-            answer + 1,
-            answer - 1,
-            answer + randomNumber(2, 8),
-            answer - randomNumber(2, 8),
-            answer * 2
-        ];
-
+{
+  "titulo": "Título da aula",
+  "introducao": "Introdução ao assunto",
+  "explicacao": "Explicação completa e didática",
+  "exemplos": [
+    {
+      "titulo": "Exemplo",
+      "descricao": "Explicação detalhada"
     }
-
-    else if (operation === "multiplicacao") {
-
-        a = randomNumber(2, max);
-        b = randomNumber(2, max);
-
-        answer = a * b;
-
-        question = `Quanto é ${a} × ${b}?`;
-
-        alternatives = [
-            answer + a,
-            answer - a,
-            answer + b,
-            answer - b,
-            a + b
-        ];
-
-    }
-
-    else if (operation === "adicao") {
-
-        a = randomNumber(1, max);
-        b = randomNumber(1, max);
-
-        answer = a + b;
-
-        question =
-            `Quanto é ${a.toLocaleString("pt-BR")} + ${b.toLocaleString("pt-BR")}?`;
-
-        alternatives = [
-            answer + randomNumber(1, 10),
-            answer - randomNumber(1, 10),
-            answer + 20,
-            answer + 50
-        ];
-
-    }
-
-    else if (operation === "subtracao") {
-
-        a = randomNumber(1, max);
-        b = randomNumber(1, max);
-
-        if (b > a) {
-            [a, b] = [b, a];
-        }
-
-        answer = a - b;
-
-        question =
-            `Quanto é ${a.toLocaleString("pt-BR")} - ${b.toLocaleString("pt-BR")}?`;
-
-        alternatives = [
-            answer + randomNumber(1, 10),
-            Math.max(0, answer - randomNumber(1, 10)),
-            answer + 20,
-            answer + 50
-        ];
-
-    }
-
-    return {
-        q: question,
-        a: String(answer),
-        opts: uniqueOptions(answer, alternatives)
-    };
+  ],
+  "resumo": "Resumo da aula",
+  "pergunta_final": "Pergunta para verificar o entendimento"
 }
+`;
 
+        const input = `
+MATÉRIA: ${materia}
+ASSUNTO: ${assunto}
+SÉRIE: ${serie}
+DIFICULDADE: ${dificuldade}
 
-// PROBLEMA DE DIVISÃO DO COTIDIANO
+CONTEÚDO DA PROVA:
+${conteudo || "Utilize seus conhecimentos sobre o assunto."}
 
-function makeWordProblem() {
+Prepare uma aula personalizada.
+`;
 
-    const quantity = randomNumber(2, 20);
-    const groups = randomNumber(2, 10);
-    const total = quantity * groups;
+        const resposta = await consultarIA(
+            instructions,
+            input
+        );
 
-    const answer = quantity;
+        res.json(converterJSON(resposta));
 
-    const question =
-        `Uma professora tem ${total} lápis e quer dividir igualmente entre ${groups} alunos. Quantos lápis cada aluno receberá?`;
+    } catch (error) {
 
-    return {
-        q: question,
-        a: String(answer),
-        opts: uniqueOptions(answer, [
-            answer + 1,
-            answer + 2,
-            answer - 1,
-            answer * 2
-        ])
-    };
-}
+        console.error("Erro na aula:", error);
 
-
-// CRIA TODAS AS QUESTÕES
-
-function makeQuestions(text, amount, topic, subject) {
-
-    const normalizedTopic = normalize(topic);
-    const normalizedSubject = normalize(subject);
-
-    let operation = null;
-
-    if (
-        normalizedTopic.includes("divis") ||
-        normalizedTopic.includes("dividir") ||
-        normalizedTopic.includes("quociente")
-    ) {
-        operation = "divisao";
-    }
-
-    else if (
-        normalizedTopic.includes("multiplic") ||
-        normalizedTopic.includes("vezes") ||
-        normalizedTopic.includes("tabuada")
-    ) {
-        operation = "multiplicacao";
-    }
-
-    else if (
-        normalizedTopic.includes("adicao") ||
-        normalizedTopic.includes("som") ||
-        normalizedTopic.includes("soma")
-    ) {
-        operation = "adicao";
-    }
-
-    else if (
-        normalizedTopic.includes("subtrac") ||
-        normalizedTopic.includes("subtrair") ||
-        normalizedTopic.includes("menos")
-    ) {
-        operation = "subtracao";
-    }
-
-    const result = [];
-
-    if (operation) {
-
-        for (let i = 0; i < amount; i++) {
-
-            if (operation === "divisao" && i % 4 === 3) {
-                result.push(makeWordProblem());
-            } else {
-                result.push(makeMathQuestion(operation));
-            }
-
-        }
-
-        return result;
-    }
-
-
-    // PERGUNTAS BASEADAS NO TEXTO INFORMADO
-
-    const sentences = text
-        .split(/[.!?;\n]+/)
-        .map(s => s.trim())
-        .filter(s => s.length > 25);
-
-    if (sentences.length > 0) {
-
-        const selected = shuffle([...sentences]);
-
-        for (let i = 0; i < amount; i++) {
-
-            const sentence = selected[i % selected.length];
-
-            const words = sentence.split(/\s+/);
-
-            if (words.length < 5) continue;
-
-            const position = randomNumber(
-                1,
-                Math.max(1, words.length - 2)
-            );
-
-            const correct = words[position].replace(/[.,;:!?]/g, "");
-
-            if (!correct) continue;
-
-            const options = [correct];
-
-            for (let j = 0; j < words.length; j++) {
-
-                const candidate =
-                    words[j].replace(/[.,;:!?]/g, "");
-
-                if (
-                    candidate.length > 3 &&
-                    !options.includes(candidate)
-                ) {
-                    options.push(candidate);
-                }
-
-                if (options.length === 4) break;
-            }
-
-            while (options.length < 4) {
-                options.push("Nenhuma das alternativas");
-            }
-
-            const questionWords = [...words];
-
-            questionWords[position] = "________";
-
-            result.push({
-                q: `Complete a frase sobre ${topic}: "${questionWords.join(" ")}"`,
-                a: correct,
-                opts: shuffle(options)
-            });
-
-        }
-
-    }
-
-
-    while (result.length < amount) {
-
-        result.push({
-            q: `Qual alternativa está relacionada ao assunto ${topic}?`,
-            a: topic,
-            opts: shuffle([
-                topic,
-                "Um assunto diferente",
-                "Uma resposta sem relação",
-                "Nenhuma das alternativas"
-            ])
+        res.status(500).json({
+            erro: error.message || "Não foi possível criar a aula."
         });
 
     }
 
-    return result.slice(0, amount);
-}
+});
 
 
-// INICIA O ESTUDO
+// ROTA DE SIMULADO
 
-function startStudy() {
+app.post("/api/simulado", async (req, res) => {
 
-    config = {
+    try {
 
-        year: $("year").value,
+        const materia = validarTexto(req.body.materia, "matéria", 100);
+        const assunto = validarTexto(req.body.assunto, "assunto", 200);
+        const serie = validarTexto(req.body.serie, "série", 100);
 
-        level: $("level").value,
+        const dificuldade = req.body.dificuldade || "Médio";
 
-        subject: $("subject").value.trim() || "Conhecimentos gerais",
+        const quantidade = Math.min(
+            Math.max(Number(req.body.quantidade) || 10, 5),
+            20
+        );
 
-        topic: $("topic").value.trim() || $("subject").value.trim() || "o tema escolhido",
+        const conteudo = String(
+            req.body.conteudo || ""
+        ).slice(0, 12000);
 
-        amount: Number($("amount").value),
+        const instructions = `
+Você é um especialista em criação de avaliações escolares.
 
-        content: $("content").value.trim()
+Crie questões de prova de alta qualidade.
 
-    };
+REGRAS OBRIGATÓRIAS:
 
-    if (!config.subject || !config.topic) {
+1. Crie exatamente a quantidade solicitada.
+2. Todas as perguntas devem ser diferentes.
+3. Não repita enunciados.
+4. Não repita a mesma pergunta com palavras diferentes.
+5. Todas as questões devem estar relacionadas ao assunto.
+6. Crie quatro alternativas por questão.
+7. Somente uma alternativa pode estar correta.
+8. Alterne a posição da resposta correta.
+9. Evite alternativas repetidas.
+10. Crie perguntas práticas quando fizer sentido.
+11. Respeite o nível escolar.
+12. Não crie perguntas genéricas.
+13. Inclua uma explicação da resposta correta.
+14. Utilize português brasileiro.
 
-        alert("Preencha a matéria e o assunto antes de começar.");
+IMPORTANTE:
 
-        return;
+Se for Matemática, crie contas reais e problemas.
+Se for História, pergunte sobre acontecimentos, causas e consequências.
+Se for Geografia, use conceitos, mapas e situações geográficas.
+Se for Ciências, pergunte sobre fenômenos e conceitos científicos.
+Se for Português, use interpretação, gramática e ortografia.
+
+Retorne SOMENTE JSON válido:
+
+{
+  "questoes": [
+    {
+      "pergunta": "Enunciado da questão",
+      "alternativas": [
+        "Alternativa A",
+        "Alternativa B",
+        "Alternativa C",
+        "Alternativa D"
+      ],
+      "correta": 0,
+      "explicacao": "Explicação detalhada"
     }
-
-    questions = makeQuestions(
-        config.content,
-        config.amount,
-        config.topic,
-        config.subject
-    );
-
-    index = 0;
-    score = 0;
-    answered = false;
-
-    $("configArea").style.display = "none";
-    $("resultArea").style.display = "none";
-    $("studyArea").style.display = "none";
-    $("lessonArea").style.display = "none";
-
-    $("studyTitle").textContent = config.subject;
-
-    $("studyInfo").textContent =
-        config.year + " • " +
-        config.topic + " • " +
-        config.level;
-
-    if (normalize(config.topic).includes("divis")) {
-
-        $("lessonArea").style.display = "block";
-
-    } else {
-
-        $("studyArea").style.display = "block";
-
-        render();
-
-    }
+  ]
 }
 
+O campo correta indica a posição da resposta certa:
+0 = primeira alternativa.
+1 = segunda alternativa.
+2 = terceira alternativa.
+3 = quarta alternativa.
+`;
 
-// COMEÇA AS QUESTÕES DEPOIS DA AULA
+        const input = `
+MATÉRIA: ${materia}
+ASSUNTO: ${assunto}
+SÉRIE: ${serie}
+DIFICULDADE: ${dificuldade}
+QUANTIDADE: ${quantidade}
 
-function beginQuestions() {
+CONTEÚDO:
+${conteudo || "Use seus conhecimentos sobre o assunto."}
 
-    $("lessonArea").style.display = "none";
+Crie um simulado inédito.
+`;
 
-    $("studyArea").style.display = "block";
+        const resposta = await consultarIA(
+            instructions,
+            input
+        );
 
-    render();
-
-}
-
-
-// MOSTRA A QUESTÃO
-
-function render() {
-
-    answered = false;
-
-    const q = questions[index];
-
-    $("counter").textContent =
-        `Pergunta ${index + 1} de ${questions.length} | Acertos: ${score}`;
-
-    $("progressBar").style.width =
-        ((index / questions.length) * 100) + "%";
-
-    $("questionText").textContent = q.q;
-
-    $("options").innerHTML = "";
-
-    $("feedback").textContent = "";
-
-    $("nextBtn").style.display = "none";
-
-    $("nextBtn").textContent = "PRÓXIMA PERGUNTA";
-
-    q.opts.forEach(option => {
-
-        const button = document.createElement("button");
-
-        button.className = "option";
-
-        button.textContent = option;
-
-        button.onclick = () => answer(option, button);
-
-        $("options").appendChild(button);
-
-    });
-
-}
-
-
-// CONFERE A RESPOSTA
-
-function answer(choice, button) {
-
-    if (answered) return;
-
-    answered = true;
-
-    const q = questions[index];
-
-    const correct =
-        String(choice).trim().toLowerCase() ===
-        String(q.a).trim().toLowerCase();
-
-    const buttons = document.querySelectorAll(".option");
-
-    buttons.forEach(btn => {
-
-        btn.disabled = true;
+        const dados = converterJSON(resposta);
 
         if (
-            btn.textContent.trim().toLowerCase() ===
-            String(q.a).trim().toLowerCase()
+            !Array.isArray(dados.questoes) ||
+            dados.questoes.length !== quantidade
         ) {
-            btn.classList.add("correct");
+            throw new Error("A IA não gerou a quantidade correta de questões.");
         }
 
+        for (const q of dados.questoes) {
+
+            if (
+                typeof q.pergunta !== "string" ||
+                !Array.isArray(q.alternativas) ||
+                q.alternativas.length !== 4 ||
+                !Number.isInteger(q.correta) ||
+                q.correta < 0 ||
+                q.correta > 3 ||
+                typeof q.explicacao !== "string"
+            ) {
+                throw new Error("Uma das questões foi gerada incorretamente.");
+            }
+
+            const alternativas = q.alternativas.map(
+                item => String(item).trim().toLowerCase()
+            );
+
+            if (new Set(alternativas).size !== 4) {
+                throw new Error("A IA gerou alternativas repetidas.");
+            }
+        }
+
+        res.json(dados);
+
+    } catch (error) {
+
+        console.error("Erro no simulado:", error);
+
+        res.status(500).json({
+            erro: error.message || "Erro ao gerar o simulado."
+        });
+
+    }
+
+});
+
+
+// CHAT COM PROFESSOR
+
+app.post("/api/chat", async (req, res) => {
+
+    try {
+
+        const mensagem = validarTexto(
+            req.body.mensagem,
+            "mensagem",
+            4000
+        );
+
+        const materia = String(req.body.materia || "Livre").slice(0, 100);
+        const assunto = String(req.body.assunto || "Livre").slice(0, 200);
+        const serie = String(req.body.serie || "Não informada").slice(0, 100);
+
+        const historico = Array.isArray(req.body.historico)
+            ? req.body.historico.slice(-10)
+            : [];
+
+        const instructions = `
+Você é o Professor Inteligente.
+
+Você é um professor particular que ensina todas as matérias.
+
+MATÉRIA ATUAL: ${materia}
+ASSUNTO: ${assunto}
+SÉRIE: ${serie}
+
+SUAS FUNÇÕES:
+
+- Ensinar qualquer matéria.
+- Explicar assuntos difíceis.
+- Resolver cálculos passo a passo.
+- Dar exemplos.
+- Criar exercícios.
+- Corrigir respostas.
+- Ajudar na preparação para provas.
+- Responder dúvidas.
+- Adaptar as explicações à idade do aluno.
+
+REGRAS:
+
+Seja paciente.
+Não invente informações.
+Não repita respostas desnecessariamente.
+Explique de forma clara.
+Use português brasileiro.
+`;
+
+        const mensagens = historico
+            .filter(item =>
+                ["user", "assistant"].includes(item.role) &&
+                typeof item.content === "string"
+            )
+            .map(item => ({
+                role: item.role,
+                content: item.content.slice(0, 4000)
+            }));
+
+        mensagens.push({
+            role: "user",
+            content: mensagem
+        });
+
+        const resposta = await consultarIA(
+            instructions,
+            mensagens
+        );
+
+        res.json({
+            resposta
+        });
+
+    } catch (error) {
+
+        console.error("Erro no chat:", error);
+
+        res.status(500).json({
+            erro: error.message || "Erro ao conversar com o professor."
+        });
+
+    }
+
+});
+
+
+// VERIFICAR SE O SERVIDOR ESTÁ FUNCIONANDO
+
+app.get("/api/status", (req, res) => {
+
+    res.json({
+        funcionando: true,
+        projeto: "Estudante Inteligente",
+        versao: "2.0"
     });
 
-    if (correct) {
-
-        score++;
-
-        $("feedback").textContent =
-            "Muito bem! Resposta correta!";
-
-        $("feedback").style.color = "#36e69a";
-
-    } else {
-
-        button.classList.add("wrong");
-
-        $("feedback").textContent =
-            "Resposta incorreta. A resposta certa é: " + q.a;
-
-        $("feedback").style.color = "#ff7885";
-
-    }
-
-    $("counter").textContent =
-        `Pergunta ${index + 1} de ${questions.length} | Acertos: ${score}`;
-
-    $("nextBtn").style.display = "block";
-
-    if (index === questions.length - 1) {
-
-        $("nextBtn").textContent = "VER RESULTADO";
-
-    }
-
-}
+});
 
 
-// PRÓXIMA QUESTÃO
+// INICIAR SERVIDOR
 
-function nextQuestion() {
+const PORT = process.env.PORT || 3000;
 
-    index++;
+app.listen(PORT, () => {
 
-    if (index >= questions.length) {
+    console.log("--------------------------------");
+    console.log("ESTUDANTE INTELIGENTE");
+    console.log("Servidor iniciado!");
+    console.log(`http://localhost:${PORT}`);
+    console.log("--------------------------------");
 
-        showResult();
-
-    } else {
-
-        render();
-
-    }
-
-}
-
-
-// RESULTADO FINAL
-
-function showResult() {
-
-    $("studyArea").style.display = "none";
-
-    $("resultArea").style.display = "block";
-
-    const percentage = Math.round(
-        (score / questions.length) * 100
-    );
-
-    $("finalScore").textContent =
-        `${score} de ${questions.length} acertos`;
-
-    if (percentage >= 90) {
-
-        $("finalMessage").textContent =
-            `Excelente! Você acertou ${percentage}% das questões.`;
-
-    }
-
-    else if (percentage >= 70) {
-
-        $("finalMessage").textContent =
-            `Muito bom! Você acertou ${percentage}% das questões.`;
-
-    }
-
-    else if (percentage >= 50) {
-
-        $("finalMessage").textContent =
-            `Você acertou ${percentage}%. Continue estudando para melhorar!`;
-
-    }
-
-    else {
-
-        $("finalMessage").textContent =
-            `Você acertou ${percentage}%. Vale a pena revisar o conteúdo e tentar novamente.`;
-
-    }
-
-    $("progressBar").style.width = "100%";
-
-}
-
-
-// VOLTA PARA O INÍCIO
-
-function restartStudy() {
-
-    $("resultArea").style.display = "none";
-
-    $("configArea").style.display = "block";
-
-}
-
-</script>
-
-</body>
-    </html>
+});
